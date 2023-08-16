@@ -2,7 +2,11 @@ package main
 
 import (
 	"database/sql"
+	"fmt"
 	"log"
+
+	Models "forum/models"
+	Tools "forum/tools"
 
 	_ "github.com/mattn/go-sqlite3"
 )
@@ -16,27 +20,23 @@ func main() {
 
 	log.Println("database open")
 
-	ReadDatabase(db)
-}
-
-func ReadDatabase(db *sql.DB) {
-	rows, err := db.Query("SELECT * FROM users")
+	rowsUsers, err := db.Query("SELECT * FROM users")
+	rowsPosts, err := db.Query("SELECT * FROM posts")
+	rowsCategories, err := db.Query("SELECT * FROM categories")
+	rowsComments, err := db.Query("SELECT * FROM comments")
 	if err != nil {
-		log.Println("database query error from users")
+		log.Println(err)
 	}
 
-	for rows.Next() {
-		var id_user int
-		var email string
-		var password string
-		var username string
+	var user Models.User
+	var post Models.Post
+	var category Models.Category
+	var comment Models.Comment
 
-		err = rows.Scan(&id_user, &email, &password, &username)
+	user = Tools.ReadDatabase(db, rowsUsers, user).(Models.User)
+	post = Tools.ReadDatabase(db, rowsPosts, post).(Models.Post)
+	category = Tools.ReadDatabase(db, rowsCategories, category).(Models.Category)
+	comment = Tools.ReadDatabase(db, rowsComments, comment).(Models.Comment)
 
-		if err != nil {
-			log.Println("database scan error from users")
-		}
-
-		log.Println(id_user, email, password, username)
-	}
+	fmt.Println(user.ID, user.Email)
 }
