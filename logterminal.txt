@@ -1,0 +1,199 @@
+❯ sqlite forum.db
+zsh: command not found: sqlite
+❯ sqlite3 forum.db
+SQLite version 3.42.0 2023-05-16 12:36:15
+Enter ".help" for usage hints.
+sqlite> show tables 
+   ...> 
+   ...> ,
+   ...> ;
+Parse error: near "show": syntax error
+  show tables   , ;
+  ^--- error here
+sqlite> .tables
+USERS
+sqlite> .tables
+USERS
+❯ sqlite3 forum.db
+SQLite version 3.42.0 2023-05-16 12:36:15
+Enter ".help" for usage hints.
+sqlite> .tables
+USERS
+sqlite> DROP TABLE 
+Display all 154 possibilities? (y or n)
+sqlite> DROP TABLE USERS ; 
+sqlite> .tables
+sqlite> CREATE TABLE users ( 
+(x1...> id_user INT PRIMARY KEY NOT NULL AUTOINCREMENT, 
+(x1...> email TEXT NOT NULL,
+(x1...> password TEXT NOT NULL, 
+(x1...> username CHAR(60) NOT NULL
+(x1...> );
+Parse error: near "AUTOINCREMENT": syntax error
+  E TABLE users (  id_user INT PRIMARY KEY NOT NULL AUTOINCREMENT,  email TEXT N
+                                      error here ---^
+sqlite> CREATE TABLE users ( 
+(x1...> id_user INT PRIMARY KEY AUTOINCREMENT, 
+(x1...> email TEXT NOT NULL,
+(x1...> password TEXT NOT NULL, 
+(x1...> username CHAR(60) NOT NULL
+(x1...> );
+Parse error: AUTOINCREMENT is only allowed on an INTEGER PRIMARY KEY
+sqlite> CREATE TABLE users ( 
+(x1...> id_user INTEGER PRIMARY KEY AUTOINCREMENT, 
+(x1...> email TEXT NOT NULL,
+(x1...> password TEXT NOT NULL, 
+(x1...> username CHAR(60) NOT NULL
+(x1...> );
+sqlite> .tables
+users
+sqlite> .schema
+CREATE TABLE users ( 
+id_user INTEGER PRIMARY KEY AUTOINCREMENT, 
+email TEXT NOT NULL,
+password TEXT NOT NULL, 
+username CHAR(60) NOT NULL
+);
+CREATE TABLE sqlite_sequence(name,seq);
+sqlite> CREATE TABLE categories (
+(x1...> id_category INTEGER PRIMARY KEY AUTOINCREMENT, 
+(x1...> content TEXT,
+(x1...> )
+   ...> ;
+Parse error: near ")": syntax error
+  INTEGER PRIMARY KEY AUTOINCREMENT,  content TEXT, ) ;
+                                      error here ---^
+sqlite> CREATE TABLE categories (
+(x1...> id_category INTEGER PRIMARY KEY AUTOINCREMENT, 
+(x1...> content TEXT
+(x1...> )
+   ...> ;
+sqlite> .schema
+CREATE TABLE users ( 
+id_user INTEGER PRIMARY KEY AUTOINCREMENT, 
+email TEXT NOT NULL,
+password TEXT NOT NULL, 
+username CHAR(60) NOT NULL
+);
+CREATE TABLE sqlite_sequence(name,seq);
+CREATE TABLE categories (
+id_category INTEGER PRIMARY KEY AUTOINCREMENT, 
+content TEXT
+);
+sqlite> CREATE TABLE posts ( 
+(x1...> id_post INTEGER PRIMARY KEY AUTOINCREMENT, 
+(x1...> post_content TEXT, 
+(x1...> id_category INTEGER,
+(x1...> id_user INTEGER,
+(x1...> FOREIGN KEY(id_category) REFERENCES categories(id_category),
+(x1...> FOREIGN KEY(id_user) REFERENCES users(id_user)
+(x1...> );
+sqlite> .tables
+categories  posts       users     
+sqlite> .schema
+CREATE TABLE users ( 
+id_user INTEGER PRIMARY KEY AUTOINCREMENT, 
+email TEXT NOT NULL,
+password TEXT NOT NULL, 
+username CHAR(60) NOT NULL
+);
+CREATE TABLE sqlite_sequence(name,seq);
+CREATE TABLE categories (
+id_category INTEGER PRIMARY KEY AUTOINCREMENT, 
+content TEXT
+);
+CREATE TABLE posts ( 
+id_post INTEGER PRIMARY KEY AUTOINCREMENT, 
+post_content TEXT, 
+id_category INTEGER,
+id_user INTEGER,
+FOREIGN KEY(id_category) REFERENCES categories(id_category),
+FOREIGN KEY(id_user) REFERENCES users(id_user)
+);
+sqlite> CREATE TABLE comments ( 
+(x1...> id_comment INTEGER PRIMARY KEY AUTOINCREMENT, 
+(x1...> comment_content TEXT, 
+(x1...> id_post INTEGER, 
+(x1...> FOREIGN KEY(id_post) REFERENCES posts(id_post)
+(x1...> ); 
+sqlite> .schema
+CREATE TABLE users ( 
+id_user INTEGER PRIMARY KEY AUTOINCREMENT, 
+email TEXT NOT NULL,
+password TEXT NOT NULL, 
+username CHAR(60) NOT NULL
+);
+CREATE TABLE sqlite_sequence(name,seq);
+CREATE TABLE categories (
+id_category INTEGER PRIMARY KEY AUTOINCREMENT, 
+content TEXT
+);
+CREATE TABLE posts ( 
+id_post INTEGER PRIMARY KEY AUTOINCREMENT, 
+post_content TEXT, 
+id_category INTEGER,
+id_user INTEGER,
+FOREIGN KEY(id_category) REFERENCES categories(id_category),
+FOREIGN KEY(id_user) REFERENCES users(id_user)
+);
+CREATE TABLE comments ( 
+id_comment INTEGER PRIMARY KEY AUTOINCREMENT, 
+comment_content TEXT, 
+id_post INTEGER, 
+FOREIGN KEY(id_post) REFERENCES posts(id_post)
+);
+sqlite> .tables
+categories  comments    posts       users     
+sqlite> INSERT INTO users ("", "mags@talent01.com", "toto", "niangoos") 
+   ...> ;
+Parse error: near ";": syntax error
+  rs ("", "mags@talent01.com", "toto", "niangoos")  ;
+                                      error here ---^
+sqlite> INSERT INTO users VALUES ("", "mags@talent01.com", "toto", "niangoos") 
+   ...> ;
+Runtime error: datatype mismatch (20)
+sqlite> INSERT INTO users VALUES ("mags@talent01.com", "toto", "niangoos") 
+   ...> ;
+Parse error: table users has 4 columns but 3 values were supplied
+sqlite> INSERT INTO users VALUES ( ,"mags@talent01.com", "toto", "niangoos") 
+   ...> ;
+Parse error: near ",": syntax error
+  INSERT INTO users VALUES ( ,"mags@talent01.com", "toto", "niangoos")  ;
+               error here ---^
+sqlite> INSERT INTO users (email, password, username) VALUES ( ,"mags@talent01.com", "toto", "niangoos") 
+   ...> 
+   ...> ;
+Parse error: near ",": syntax error
+  T INTO users (email, password, username) VALUES ( ,"mags@talent01.com", "toto"
+                                      error here ---^
+sqlite> INSERT INTO users (email, password, username) VALUES ("mags@talent01.com", "toto", "niangoos") 
+   ...> ;
+sqlite> SELECT * FROM users ; 
+1|mags@talent01.com|toto|niangoos
+sqlite> INSERT INTO users (email, password, username) VALUES ("moustapndiaye@talent01.com", "toto", "tafouiny") 
+   ...> ;
+sqlite> INSERT INTO posts (post_content) VALUES ("Je suis un post") ;
+sqlite> SELECT * FROM posts 
+   ...> ;
+1|Je suis un post||
+sqlite> ALTER TABLE posts 
+   ...> ALTER COLUMN post_content NOT NULL ; 
+Parse error: near "ALTER": syntax error
+  ALTER TABLE posts  ALTER COLUMN post_content NOT NULL ; 
+                     ^--- error here
+sqlite> .quit
+❯ git add forum.db
+❯ git commit -m 'creating tables'
+[master 049895e] creating tables
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+❯ git push
+Enumerating objects: 5, done.
+Counting objects: 100% (5/5), done.
+Delta compression using up to 4 threads
+Compressing objects: 100% (3/3), done.
+Writing objects: 100% (3/3), 938 bytes | 938.00 KiB/s, done.
+Total 3 (delta 0), reused 0 (delta 0), pack-reused 0
+remote: . Processing 1 references
+remote: Processed 1 references in total
+To https://learn.zone01dakar.sn/git/magniang/forum.git
+   5a1d0a1..049895e  master -> master
