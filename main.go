@@ -17,6 +17,7 @@ func main() {
 		log.Fatal(err)
 	}
 	defer db.Close()
+	defer log.Println("database closed")
 
 	log.Println("database open")
 
@@ -33,10 +34,24 @@ func main() {
 	var category Models.Category
 	var comment Models.Comment
 
-	user = Tools.ReadDatabase(db, rowsUsers, user).(Models.User)
-	post = Tools.ReadDatabase(db, rowsPosts, post).(Models.Post)
-	category = Tools.ReadDatabase(db, rowsCategories, category).(Models.Category)
-	comment = Tools.ReadDatabase(db, rowsComments, comment).(Models.Comment)
+	users := Tools.ReadDatabase(db, rowsUsers, user).([]Models.User)
+	posts := Tools.ReadDatabase(db, rowsPosts, post).([]Models.Post)
+	categories := Tools.ReadDatabase(db, rowsCategories, category).([]Models.Category)
+	comments := Tools.ReadDatabase(db, rowsComments, comment).([]Models.Comment)
 
-	fmt.Println(user.ID, user.Email)
+	for _, v := range users {
+		fmt.Println(v.ID, v.Email, v.Password, v.Username)
+	}
+
+	for _, v := range posts {
+		fmt.Println(v.Content)
+	}
+
+	for _, v := range categories {
+		fmt.Println(v.Content)
+	}
+
+	for _, v := range comments {
+		fmt.Println(v.Content)
+	}
 }

@@ -27,32 +27,48 @@ func ReadDatabase(db *sql.DB, rows *sql.Rows, lamda interface{}) interface{} {
 	return result
 }
 
-func readUser(rows *sql.Rows) Models.User {
+func readUser(rows *sql.Rows) []Models.User {
 	var user Models.User
-	err := rows.Scan(&user.ID, &user.Email, &user.Password, &user.Username)
-	handleScanError(err, "users")
-	return user
+	var users []Models.User
+	for rows.Next() {
+		err := rows.Scan(&user.ID, &user.Email, &user.Password, &user.Username)
+		users = append(users, user)
+		handleScanError(err, "users")
+	}
+	return users
 }
 
-func readPost(rows *sql.Rows) Models.Post {
+func readPost(rows *sql.Rows) []Models.Post {
 	var post Models.Post
-	err := rows.Scan(&post.ID, &post.Content, &post.ID_Category, &post.ID_User)
-	handleScanError(err, "posts")
-	return post
+	var posts []Models.Post
+	for rows.Next() {
+		err := rows.Scan(&post.ID, &post.Content, &post.ID_Category, &post.ID_User)
+		handleScanError(err, "posts")
+		posts = append(posts, post)
+	}
+	return posts
 }
 
-func readCategory(rows *sql.Rows) Models.Category {
+func readCategory(rows *sql.Rows) []Models.Category {
 	var category Models.Category
-	err := rows.Scan(&category.ID, &category.Content)
-	handleScanError(err, "category")
-	return category
+	var categories []Models.Category
+	for rows.Next() {
+		err := rows.Scan(&category.ID, &category.Content)
+		handleScanError(err, "category")
+		categories = append(categories, category)
+	}
+	return categories
 }
 
-func readComment(rows *sql.Rows) Models.Comment {
+func readComment(rows *sql.Rows) []Models.Comment {
 	var comment Models.Comment
-	err := rows.Scan(&comment.ID, &comment.Content)
-	handleScanError(err, "comment")
-	return comment
+	var comments []Models.Comment
+	for rows.Next() {
+		err := rows.Scan(&comment.ID, &comment.Content)
+		handleScanError(err, "comment")
+		comments = append(comments, comment)
+	}
+	return comments
 }
 
 func handleScanError(err error, table string) {
