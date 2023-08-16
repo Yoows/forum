@@ -32,8 +32,8 @@ func readUser(rows *sql.Rows) []Models.User {
 	var users []Models.User
 	for rows.Next() {
 		err := rows.Scan(&user.ID, &user.Email, &user.Password, &user.Username)
-		users = append(users, user)
 		handleScanError(err, "users")
+		users = append(users, user)
 	}
 	return users
 }
