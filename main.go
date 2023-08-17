@@ -41,20 +41,24 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func RegisterHandler(w http.ResponseWriter, r *http.Request) {
-	Tools.RenderTemplate(w, "login", nil)
+	Tools.RenderTemplate(w, "register", nil)
 	if r.URL.Path != "/register" {
 		return
 	}
 
+	username := r.FormValue("username")
 	email := r.FormValue("email")
 	password := r.FormValue("password")
+	confPassword := r.FormValue("cpassword")
 
-	user, ok := CheckCredentials(email, password)
-
-	if ok {
-		log.Println(user.Username, "logged in.")
+	if password != confPassword {
+		log.Println("Passwords different")
+		return
+	}
+	if username != "" && email != "" {
+		Tools.CreateUser(email, password, username, OpenDB())
 	} else {
-		log.Println("Email or password incorrect !")
+		log.Println("coucou")
 	}
 }
 
