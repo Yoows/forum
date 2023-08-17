@@ -1,8 +1,8 @@
 package Tools
 
 import (
+	"fmt"
 	"html/template"
-	"log"
 	"net/http"
 )
 
@@ -32,9 +32,9 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	user, ok := CheckCredentials(email, password)
 
 	if ok {
-		log.Println(user.Username, "logged in.")
+		fmt.Fprintf(w, "<script>alert('%s logged.')</script>", user.Username)
 	} else {
-		log.Println("Email or password incorrect !")
+		fmt.Fprintf(w, "<script>alert('Woops! Email Or password is incorrect.')</script>")
 	}
 }
 
@@ -50,18 +50,18 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	confPassword := r.FormValue("cpassword")
 
 	if password != confPassword {
-		log.Println("Passwords different")
+		fmt.Fprintf(w, "<script>alert('Woops! Password is different.')</script>")
 		return
 	}
 
 	_, ok := IfUserExist(username, email)
 	if ok {
-		log.Println("Email or username already exist")
+		fmt.Fprintf(w, "<script>alert('Woops! Email Or password already exists.')</script>")
 		return
 	}
 
 	if username != "" && email != "" {
 		CreateUser(email, password, username)
-		log.Println("User created")
+		fmt.Fprintf(w, "<script>alert('Woops! Registration succesffully made.')</script>")
 	}
 }
