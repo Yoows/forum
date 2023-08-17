@@ -77,7 +77,8 @@ func HandleError(err error, task string) {
 	}
 }
 
-func CreateUser(email, password, username string, db *sql.DB) {
+func CreateUser(email, password, username string) {
+	db := OpenDB()
 	stmt, err := db.Prepare("INSERT INTO users(email, password, username) values(?,?,?)")
 	HandleError(err, "preparing insertion of user")
 	res, err := stmt.Exec(email, password, username)
@@ -85,9 +86,10 @@ func CreateUser(email, password, username string, db *sql.DB) {
 	affected, _ := res.RowsAffected()
 	_ = affected
 	log.Printf("email:%s username:%s ; user created\n", email, username)
+	db.Close()
 }
 
-func CheckCredentials(username, email, password string) (Models.User, bool) {
+func IfUserExist(username, email string) (Models.User, bool) {
 	db := OpenDB()
 
 	rowsUsers, err := db.Query("SELECT * FROM users")
@@ -98,10 +100,29 @@ func CheckCredentials(username, email, password string) (Models.User, bool) {
 
 	for _, user := range users {
 		if user.Username == username || user.Email == email {
-			log.Println("in")
+			log.Println("Username or email already exists in database")
 			return user, true
 		}
 	}
+	db.Close()
+	return Models.User{}, false
+}
+
+func CheckCredentials(email, password string) (Models.User, bool) {
+	db := OpenDB()
+
+	rowsUsers, err := db.Query("SELECT * FROM users")
+	HandleError(err, "querying from users")
+
+	var user Models.User
+	users := ReadDatabase(db, rowsUsers, user).([]Models.User)
+
+	for _, user := range users {
+		if user.Email == email && user.Password == password {
+			return user, true
+		}
+	}
+	db.Close()
 	return Models.User{}, false
 }
 
