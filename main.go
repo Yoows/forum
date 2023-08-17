@@ -12,8 +12,8 @@ import (
 )
 
 func main() {
-
 	http.HandleFunc("/", LoginHandler)
+	http.HandleFunc("/register", RegisterHandler)
 	/*******************/
 	http.Handle("/css/", http.StripPrefix("/css/", http.FileServer(http.Dir("./views/static/css/"))))
 	/*******************/
@@ -25,6 +25,24 @@ func main() {
 func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	Tools.RenderTemplate(w, "login", nil)
 	if r.URL.Path != "/" {
+		return
+	}
+
+	email := r.FormValue("email")
+	password := r.FormValue("password")
+
+	user, ok := CheckCredentials(email, password)
+
+	if ok {
+		log.Println(user.Username, "logged in.")
+	} else {
+		log.Println("Email or password incorrect !")
+	}
+}
+
+func RegisterHandler(w http.ResponseWriter, r *http.Request) {
+	Tools.RenderTemplate(w, "login", nil)
+	if r.URL.Path != "/register" {
 		return
 	}
 
