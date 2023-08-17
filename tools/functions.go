@@ -86,3 +86,29 @@ func CreateUser(email, password, username string, db *sql.DB) {
 	_ = affected
 	log.Printf("email:%s username:%s ; user created\n", email, username)
 }
+
+func CheckCredentials(username, email, password string) (Models.User, bool) {
+	db := OpenDB()
+
+	rowsUsers, err := db.Query("SELECT * FROM users")
+	HandleError(err, "querying from users")
+
+	var user Models.User
+	users := ReadDatabase(db, rowsUsers, user).([]Models.User)
+
+	for _, user := range users {
+		if user.Username == username || user.Email == email {
+			log.Println("in")
+			return user, true
+		}
+	}
+	return Models.User{}, false
+}
+
+func OpenDB() *sql.DB {
+	db, err := sql.Open("sqlite3", "./database/forum.db")
+	if err != nil {
+		log.Fatal(err)
+	}
+	return db
+}
