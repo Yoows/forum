@@ -47,7 +47,7 @@ func main() {
 
 	http.HandleFunc("/", LoginHandler)
 	/*******************/
-	http.Handle("/css/", http.StripPrefix("/css/", http.FileServer(http.Dir("./static/css/"))))
+	http.Handle("/css/", http.StripPrefix("/css/", http.FileServer(http.Dir("./views/static/css/"))))
 	/*******************/
 	log.Println("Server started and listenning on port", Tools.Port)
 	log.Println("http://localhost" + Tools.Port)
