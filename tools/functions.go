@@ -100,7 +100,6 @@ func IfUserExist(username, email string) (Models.User, bool) {
 
 	for _, user := range users {
 		if user.Username == username || user.Email == email {
-			log.Println("Username or email already exists in database")
 			return user, true
 		}
 	}
