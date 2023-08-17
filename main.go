@@ -57,8 +57,6 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	if username != "" && email != "" {
 		Tools.CreateUser(email, password, username, OpenDB())
-	} else {
-		log.Println("coucou")
 	}
 }
 
