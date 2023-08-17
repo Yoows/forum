@@ -76,3 +76,15 @@ func HandleError(err error, task string) {
 		log.Printf("Error While %s | more=> %v\n", task, err)
 	}
 }
+func AddUser(email, password, username string, db *sql.DB) {
+	stmt, err := db.Prepare("INSERT INTO users(email, password, username) values(?,?,?)")
+	if err != nil {
+		log.Fatal(err)
+	}
+	res, err := stmt.Exec(email, password, username)
+	if err != nil {
+		log.Fatal(err)
+	}
+	affected, _ := res.RowsAffected()
+	log.Printf("Affected rows %d", affected)
+}
