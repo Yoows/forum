@@ -32,7 +32,7 @@ func readUser(rows *sql.Rows) []Models.User {
 	var users []Models.User
 	for rows.Next() {
 		err := rows.Scan(&user.ID, &user.Email, &user.Password, &user.Username)
-		handleScanError(err, "users")
+		HandleError(err, "Scanning tables users from db")
 		users = append(users, user)
 	}
 	return users
@@ -43,7 +43,7 @@ func readPost(rows *sql.Rows) []Models.Post {
 	var posts []Models.Post
 	for rows.Next() {
 		err := rows.Scan(&post.ID, &post.Content, &post.ID_Category, &post.ID_User)
-		handleScanError(err, "posts")
+		HandleError(err, "Scanning tables posts from db")
 		posts = append(posts, post)
 	}
 	return posts
@@ -54,7 +54,7 @@ func readCategory(rows *sql.Rows) []Models.Category {
 	var categories []Models.Category
 	for rows.Next() {
 		err := rows.Scan(&category.ID, &category.Content)
-		handleScanError(err, "category")
+		HandleError(err, "Scanning tables categories from db")
 		categories = append(categories, category)
 	}
 	return categories
@@ -65,14 +65,14 @@ func readComment(rows *sql.Rows) []Models.Comment {
 	var comments []Models.Comment
 	for rows.Next() {
 		err := rows.Scan(&comment.ID, &comment.Content)
-		handleScanError(err, "comment")
+		HandleError(err, "Scanning tables comments from db")
 		comments = append(comments, comment)
 	}
 	return comments
 }
 
-func handleScanError(err error, table string) {
+func HandleError(err error, task string) {
 	if err != nil {
-		log.Printf("database scan error from %s: %v\n", table, err)
+		log.Printf("Error While %s | more=> %v\n", task, err)
 	}
 }

@@ -2,8 +2,8 @@ package main
 
 import (
 	"database/sql"
-	"fmt"
 	"log"
+	"net/http"
 
 	Models "forum/models"
 	Tools "forum/tools"
@@ -22,12 +22,16 @@ func main() {
 	log.Println("database open")
 
 	rowsUsers, err := db.Query("SELECT * FROM users")
+	Tools.HandleError(err, "querying from users")
+	/*******************/
 	rowsPosts, err := db.Query("SELECT * FROM posts")
+	Tools.HandleError(err, "querying from posts")
+	/*******************/
 	rowsCategories, err := db.Query("SELECT * FROM categories")
+	Tools.HandleError(err, "querying from categories")
+	/*******************/
 	rowsComments, err := db.Query("SELECT * FROM comments")
-	if err != nil {
-		log.Println(err)
-	}
+	Tools.HandleError(err, "querying from comments")
 
 	var user Models.User
 	var post Models.Post
@@ -39,19 +43,17 @@ func main() {
 	categories := Tools.ReadDatabase(db, rowsCategories, category).([]Models.Category)
 	comments := Tools.ReadDatabase(db, rowsComments, comment).([]Models.Comment)
 
-	for _, v := range users {
-		fmt.Println(v.ID, v.Email, v.Password, v.Username)
-	}
+	_, _, _, _ = users, posts, categories, comments
 
-	for _, v := range posts {
-		fmt.Println(v.Content)
-	}
+	http.HandleFunc("/", LoginHandler)
+	/*******************/
+	http.Handle("/css/", http.StripPrefix("/css/", http.FileServer(http.Dir("./static/css/"))))
+	/*******************/
+	log.Println("Server started and listenning on port", Tools.Port)
+	log.Println("http://localhost" + Tools.Port)
+	log.Fatal(http.ListenAndServe(Tools.Port, nil))
+}
 
-	for _, v := range categories {
-		fmt.Println(v.Content)
-	}
-
-	for _, v := range comments {
-		fmt.Println(v.Content)
-	}
+func LoginHandler(w http.ResponseWriter, r *http.Request) {
+	Tools.RenderTemplate(w, "index", nil)
 }
