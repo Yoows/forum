@@ -41,6 +41,7 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func RegisterHandler(w http.ResponseWriter, r *http.Request) {
+	db
 	Tools.RenderTemplate(w, "register", nil)
 	if r.URL.Path != "/register" {
 		return
@@ -55,12 +56,19 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		log.Println("Passwords different")
 		return
 	}
+
+	_, ok := CheckCredentials(username, email, password)
+	if ok {
+		log.Println("Email or already exit")
+		return
+	}
+
 	if username != "" && email != "" {
 		Tools.CreateUser(email, password, username, OpenDB())
 	}
 }
 
-func CheckCredentials(email string, password string) (Models.User, bool) {
+func CheckCredentials(username, email, password string) (Models.User, bool) {
 	db := OpenDB()
 
 	rowsUsers, err := db.Query("SELECT * FROM users")
@@ -70,7 +78,8 @@ func CheckCredentials(email string, password string) (Models.User, bool) {
 	users := Tools.ReadDatabase(db, rowsUsers, user).([]Models.User)
 
 	for _, user := range users {
-		if user.Email == email && user.Password == password {
+		if user.Username == username || user.Email == email {
+			log.Println("in")
 			return user, true
 		}
 	}

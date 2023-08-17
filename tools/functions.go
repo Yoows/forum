@@ -12,7 +12,7 @@ func ReadDatabase(db *sql.DB, rows *sql.Rows, lamda interface{}) interface{} {
 
 	switch lamda.(type) {
 	case Models.User:
-		result = readUser(rows)
+		result = ReadUser(rows)
 
 	case Models.Post:
 		result = readPost(rows)
@@ -27,7 +27,7 @@ func ReadDatabase(db *sql.DB, rows *sql.Rows, lamda interface{}) interface{} {
 	return result
 }
 
-func readUser(rows *sql.Rows) []Models.User {
+func ReadUser(rows *sql.Rows) []Models.User {
 	var user Models.User
 	var users []Models.User
 	for rows.Next() {
