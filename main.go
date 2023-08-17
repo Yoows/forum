@@ -55,5 +55,5 @@ func main() {
 }
 
 func LoginHandler(w http.ResponseWriter, r *http.Request) {
-	Tools.RenderTemplate(w, "index", nil)
+	Tools.RenderTemplate(w, "login", nil)
 }

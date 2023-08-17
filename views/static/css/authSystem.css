@@ -10,8 +10,60 @@
 body {
   width: 100%;
   min-height: 100vh;
-  background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
-    url(bg.jpg);
+  background-color: #041421;
+  opacity: 1;
+  background-color: #041421;
+  opacity: 1;
+  background-image: linear-gradient(
+      30deg,
+      #0c242e 12%,
+      transparent 12.5%,
+      transparent 87%,
+      #0c242e 87.5%,
+      #0c242e
+    ),
+    linear-gradient(
+      150deg,
+      #0c242e 12%,
+      transparent 12.5%,
+      transparent 87%,
+      #0c242e 87.5%,
+      #0c242e
+    ),
+    linear-gradient(
+      30deg,
+      #0c242e 12%,
+      transparent 12.5%,
+      transparent 87%,
+      #0c242e 87.5%,
+      #0c242e
+    ),
+    linear-gradient(
+      150deg,
+      #0c242e 12%,
+      transparent 12.5%,
+      transparent 87%,
+      #0c242e 87.5%,
+      #0c242e
+    ),
+    linear-gradient(
+      60deg,
+      #0c242e77 25%,
+      transparent 25.5%,
+      transparent 75%,
+      #0c242e77 75%,
+      #0c242e77
+    ),
+    linear-gradient(
+      60deg,
+      #0c242e77 25%,
+      transparent 25.5%,
+      transparent 75%,
+      #0c242e77 75%,
+      #0c242e77
+    );
+  background-size: 8px 14px;
+  background-position: 0 0, 0 0, 4px 7px, 4px 7px, 0 0, 4px 7px;
   background-position: center;
   background-size: cover;
   display: flex;
@@ -112,7 +164,7 @@ body {
 
 .container .login-email .input-group input:focus,
 .container .login-email .input-group input:valid {
-  border-color: #a29bfe;
+  border-color: cadetblue;
 }
 
 .container .login-email .input-group .btn {
@@ -121,7 +173,7 @@ body {
   padding: 15px 20px;
   text-align: center;
   border: none;
-  background: #a29bfe;
+  background: #387c83;
   outline: none;
   border-radius: 30px;
   font-size: 1.2rem;
@@ -132,7 +184,7 @@ body {
 
 .container .login-email .input-group .btn:hover {
   transform: translateY(-5px);
-  background: #6c5ce7;
+  background: #002845;
 }
 
 .login-register-text {
@@ -142,7 +194,7 @@ body {
 
 .login-register-text a {
   text-decoration: none;
-  color: #6c5ce7;
+  color: #387c83;
 }
 
 @media (max-width: 430px) {
