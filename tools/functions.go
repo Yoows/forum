@@ -83,5 +83,6 @@ func CreateUser(email, password, username string, db *sql.DB) {
 	res, err := stmt.Exec(email, password, username)
 	HandleError(err, "Excecuting insertion of user")
 	affected, _ := res.RowsAffected()
-	log.Printf("Affected rows %d\n", affected)
+	_ = affected
+	log.Printf("email:%s username:%s ; user created\n", email, username)
 }

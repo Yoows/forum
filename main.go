@@ -28,10 +28,11 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	username := ""
 	email := r.FormValue("email")
 	password := r.FormValue("password")
 
-	user, ok := CheckCredentials(email, password)
+	user, ok := CheckCredentials(username, email, password)
 
 	if ok {
 		log.Println(user.Username, "logged in.")
@@ -41,7 +42,6 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func RegisterHandler(w http.ResponseWriter, r *http.Request) {
-	db
 	Tools.RenderTemplate(w, "register", nil)
 	if r.URL.Path != "/register" {
 		return
@@ -59,12 +59,13 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 
 	_, ok := CheckCredentials(username, email, password)
 	if ok {
-		log.Println("Email or already exit")
+		log.Println("Email or username already exist")
 		return
 	}
 
 	if username != "" && email != "" {
 		Tools.CreateUser(email, password, username, OpenDB())
+		log.Println("User created")
 	}
 }
 
