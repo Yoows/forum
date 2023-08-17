@@ -1,5 +1,11 @@
 package Models
 
+import "database/sql"
+
+type Server struct {
+	DB *sql.DB
+}
+
 type User struct {
 	ID       int
 	Email    string

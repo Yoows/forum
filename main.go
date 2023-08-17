@@ -12,38 +12,6 @@ import (
 )
 
 func main() {
-	db, err := sql.Open("sqlite3", "./database/forum.db")
-	if err != nil {
-		log.Fatal(err)
-	}
-	defer db.Close()
-	defer log.Println("database closed")
-
-	log.Println("database open")
-
-	rowsUsers, err := db.Query("SELECT * FROM users")
-	Tools.HandleError(err, "querying from users")
-	/*******************/
-	rowsPosts, err := db.Query("SELECT * FROM posts")
-	Tools.HandleError(err, "querying from posts")
-	/*******************/
-	rowsCategories, err := db.Query("SELECT * FROM categories")
-	Tools.HandleError(err, "querying from categories")
-	/*******************/
-	rowsComments, err := db.Query("SELECT * FROM comments")
-	Tools.HandleError(err, "querying from comments")
-
-	var user Models.User
-	var post Models.Post
-	var category Models.Category
-	var comment Models.Comment
-
-	users := Tools.ReadDatabase(db, rowsUsers, user).([]Models.User)
-	posts := Tools.ReadDatabase(db, rowsPosts, post).([]Models.Post)
-	categories := Tools.ReadDatabase(db, rowsCategories, category).([]Models.Category)
-	comments := Tools.ReadDatabase(db, rowsComments, comment).([]Models.Comment)
-
-	_, _, _, _ = users, posts, categories, comments
 
 	http.HandleFunc("/", LoginHandler)
 	/*******************/
@@ -56,4 +24,43 @@ func main() {
 
 func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	Tools.RenderTemplate(w, "login", nil)
+	if r.URL.Path != "/" {
+		return
+	}
+
+	email := r.FormValue("email")
+	password := r.FormValue("password")
+
+	user, ok := CheckCredentials(email, password)
+
+	if ok {
+		log.Println(user.Username, "logged in.")
+	} else {
+		log.Println("Email or password incorrect !")
+	}
+}
+
+func CheckCredentials(email string, password string) (Models.User, bool) {
+	db := OpenDB()
+
+	rowsUsers, err := db.Query("SELECT * FROM users")
+	Tools.HandleError(err, "querying from users")
+
+	var user Models.User
+	users := Tools.ReadDatabase(db, rowsUsers, user).([]Models.User)
+
+	for _, user := range users {
+		if user.Email == email && user.Password == password {
+			return user, true
+		}
+	}
+	return Models.User{}, false
+}
+
+func OpenDB() *sql.DB {
+	db, err := sql.Open("sqlite3", "./database/forum.db")
+	if err != nil {
+		log.Fatal(err)
+	}
+	return db
 }
