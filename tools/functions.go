@@ -16,12 +16,6 @@ func OpenDB() *sql.DB {
 	return db
 }
 
-func HandleError(err error, task string) {
-	if err != nil {
-		log.Printf("Error While %s | more=> %v\n", task, err)
-	}
-}
-
 func ReadDatabase(db *sql.DB, rows *sql.Rows, lamda interface{}) interface{} {
 	var result interface{}
 
@@ -51,4 +45,9 @@ type Session struct {
 
 func (s Session) isExpired() bool {
 	return s.Expiry.Before(time.Now())
+}
+func HandleError(err error, task string) {
+	if err != nil {
+		log.Printf("Error While %s | more=> %v\n", task, err)
+	}
 }

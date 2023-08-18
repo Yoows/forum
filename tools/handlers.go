@@ -43,11 +43,11 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 		password := r.FormValue("password")
 
 		user, ok := CheckCredentials(email, password)
-
-		if !ok {
+		if ok {
+			fmt.Fprintf(w, "<script>alert('%s logged.')</script>", user.Username)
+		} else {
 			w.WriteHeader(http.StatusUnauthorized)
 			fmt.Fprintf(w, "<script>alert('Woops! Email Or password is incorrect.')</script>")
-			return
 		}
 
 		// Create a new random session token for the users who is logging
@@ -70,6 +70,7 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 func WelcomeHandler(w http.ResponseWriter, r *http.Request) {
 	// try catch an cookie if sent
 	c, err := r.Cookie("session_forum_token")
+	_ = c
 	if err != nil {
 		if err == http.ErrNoCookie {
 			// mean than an cookies wasn't set in this case send unauthorized status (no welcoma page for the user)
@@ -82,7 +83,7 @@ func WelcomeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	sessionToken := c.Value
+	//sessionToken := c.Value
 }
 
 func SignupHandler(w http.ResponseWriter, r *http.Request) {

@@ -10,12 +10,21 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-func ReadUser(rows *sql.Rows) []Models.User {
+func GetUsers() []Models.User {
 	var user Models.User
 	var users []Models.User
+	db := OpenDB()
+	rows, err := db.Query("SELECT * FROM users")
+	if err != nil {
+		HandleError(err, "Fetching users database.")
+		return nil
+	}
 	for rows.Next() {
 		err := rows.Scan(&user.ID, &user.Email, &user.Password, &user.Username)
-		HandleError(err, "Scanning tables users from db")
+		if err != nil {
+			HandleError(err, "Fetching users database.")
+			return users
+		}
 		users = append(users, user)
 	}
 	return users
@@ -23,6 +32,7 @@ func ReadUser(rows *sql.Rows) []Models.User {
 
 func CreateUser(email, password, username string) {
 	db := OpenDB()
+
 	stmt, err := db.Prepare("INSERT INTO users(email, password, username) values(?,?,?)")
 	HandleError(err, "preparing insertion of user")
 	res, err := stmt.Exec(email, password, username)
@@ -48,11 +58,7 @@ func CreateSession(token, username string, expiry time.Time) {
 func IfUserExist(username, email string) (Models.User, bool) {
 	db := OpenDB()
 
-	rowsUsers, err := db.Query("SELECT * FROM users")
-	HandleError(err, "querying from users")
-
-	var user Models.User
-	users := ReadDatabase(db, rowsUsers, user).([]Models.User)
+	users := GetUsers()
 
 	for _, user := range users {
 		if user.Username == username || user.Email == email {
@@ -66,11 +72,7 @@ func IfUserExist(username, email string) (Models.User, bool) {
 func CheckCredentials(email, password string) (Models.User, bool) {
 	db := OpenDB()
 
-	rowsUsers, err := db.Query("SELECT * FROM users")
-	HandleError(err, "querying from users")
-
-	var user Models.User
-	users := ReadDatabase(db, rowsUsers, user).([]Models.User)
+	users := GetUsers()
 
 	var hashedPassword string
 
@@ -87,28 +89,16 @@ func CheckCredentials(email, password string) (Models.User, bool) {
 	return Models.User{}, false
 }
 
-func IfSessionExist(sessionToken, password string) (Models.User, bool) {
-	db := OpenDB()
-
-	rowsSessions, err := db.Query("SELECT * FROM sessions")
-	HandleError(err, "querying from sessions")
-
-	var session Models.User
-	users := ReadDatabase(db, rowsUsers, user).([]Models.User)
-
-	var hashedPassword string
-
-	for _, user := range users {
-
-		hashedPassword = user.Password
-		err := bcrypt.CompareHashAndPassword([]byte(hashedPassword), []byte(password))
-
-		if user.Email == email && err == nil {
-			return user, true
-		}
+// TODO: Delete very soon
+func ReadUser(rows *sql.Rows) []Models.User {
+	var user Models.User
+	var users []Models.User
+	for rows.Next() {
+		err := rows.Scan(&user.ID, &user.Email, &user.Password, &user.Username)
+		HandleError(err, "Scanning tables users from db")
+		users = append(users, user)
 	}
-	db.Close()
-	return Models.User{}, false
+	return users
 }
 
 func ReadSession(rows *sql.Rows) []Models.Session {
