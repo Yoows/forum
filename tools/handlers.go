@@ -46,6 +46,7 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 			fmt.Fprintf(w, "<script>alert('%s logged.')</script>", user.Username)
 		} else {
 			fmt.Fprintf(w, "<script>alert('Woops! Email Or password is incorrect.')</script>")
+			w.WriteHeader(http.StatusUnauthorized)
 		}
 	}
 }
