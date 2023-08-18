@@ -6,6 +6,8 @@ import (
 	"net/http"
 
 	Models "forum/models"
+
+	"golang.org/x/crypto/bcrypt"
 )
 
 const Port = ":8080"
@@ -71,7 +73,10 @@ func SignupHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		CreateUser(email, password, username)
+		hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+		HandleError(err, "hasign password using bcrypt")
+
+		CreateUser(email, string(hashedPassword), username)
 		fmt.Fprintf(w, "<script>alert('Good! Registration succesffully made.')</script>")
 	}
 }

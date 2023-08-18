@@ -5,6 +5,8 @@ import (
 	"log"
 
 	Models "forum/models"
+
+	"golang.org/x/crypto/bcrypt"
 )
 
 func ReadDatabase(db *sql.DB, rows *sql.Rows, lamda interface{}) interface{} {
@@ -152,8 +154,14 @@ func CheckCredentials(email, password string) (Models.User, bool) {
 	var user Models.User
 	users := ReadDatabase(db, rowsUsers, user).([]Models.User)
 
+	var hashedPassword string
+
 	for _, user := range users {
-		if user.Email == email && user.Password == password {
+
+		hashedPassword = user.Password
+		err := bcrypt.CompareHashAndPassword([]byte(hashedPassword), []byte(password))
+
+		if user.Email == email && err == nil {
 			return user, true
 		}
 	}
