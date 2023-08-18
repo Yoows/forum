@@ -89,6 +89,42 @@ func CreateUser(email, password, username string) {
 	db.Close()
 }
 
+func CreateCategory(Content string) {
+	db := OpenDB()
+	stmt, err := db.Prepare("INSERT INTO categories(content) values(?)")
+	HandleError(err, "preparing insertion of category")
+	res, err := stmt.Exec(Content)
+	HandleError(err, "Excecuting insertion of category")
+	affected, _ := res.RowsAffected()
+	_ = affected
+	log.Printf("category:%s created\n", Content)
+	db.Close()
+}
+
+func CreatePost(Content string, id_category, id_user int) {
+	db := OpenDB()
+	stmt, err := db.Prepare("INSERT INTO posts(post_content, id_category, id_user) values(?,?,?)")
+	HandleError(err, "preparing insertion of post")
+	res, err := stmt.Exec(Content, id_category, id_user)
+	HandleError(err, "Excecuting insertion of post")
+	affected, _ := res.RowsAffected()
+	_ = affected
+	log.Printf("Content:%s id_category:%d id_user:%d created\n", Content, id_category, id_user)
+	db.Close()
+}
+
+/* func CreateComment(Content string, id_category, id_user int) {
+	db := OpenDB()
+	stmt, err := db.Prepare("INSERT INTO posts(post_content, id_category, id_user) values(?,?,?)")
+	HandleError(err, "preparing insertion of post")
+	res, err := stmt.Exec(Content, id_category, id_user)
+	HandleError(err, "Excecuting insertion of post")
+	affected, _ := res.RowsAffected()
+	_ = affected
+	log.Printf("Content:%s id_category:%d id_user:%d created\n", Content, id_category, id_user)
+	db.Close()
+} */
+
 func IfUserExist(username, email string) (Models.User, bool) {
 	db := OpenDB()
 
