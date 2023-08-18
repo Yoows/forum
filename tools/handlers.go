@@ -26,15 +26,17 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	email := r.FormValue("email")
-	password := r.FormValue("password")
+	if r.Method == http.MethodPost {
+		email := r.FormValue("email")
+		password := r.FormValue("password")
 
-	user, ok := CheckCredentials(email, password)
+		user, ok := CheckCredentials(email, password)
 
-	if ok {
-		fmt.Fprintf(w, "<script>alert('%s logged.')</script>", user.Username)
-	} else {
-		fmt.Fprintf(w, "<script>alert('Woops! Email Or password is incorrect.')</script>")
+		if ok {
+			fmt.Fprintf(w, "<script>alert('%s logged.')</script>", user.Username)
+		} else {
+			fmt.Fprintf(w, "<script>alert('Woops! Email Or password is incorrect.')</script>")
+		}
 	}
 }
 
