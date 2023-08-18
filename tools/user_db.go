@@ -110,3 +110,14 @@ func IfSessionExist(sessionToken, password string) (Models.User, bool) {
 	db.Close()
 	return Models.User{}, false
 }
+
+func ReadSession(rows *sql.Rows) []Models.Session {
+	var session Models.Session
+	var sessions []Models.Session
+	for rows.Next() {
+		err := rows.Scan(&session.Token, &session.Email, &user.Password, &user.Username)
+		HandleError(err, "Scanning tables users from db")
+		users = append(users, user)
+	}
+	return users
+}

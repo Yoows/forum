@@ -43,6 +43,7 @@ type Comment struct {
 
 // each session contains the username of the user and the time at which it expires
 type Session struct {
+	Token    string
 	Username string
 	Expiry   time.Time
 }

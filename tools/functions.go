@@ -44,6 +44,7 @@ func ReadDatabase(db *sql.DB, rows *sql.Rows, lamda interface{}) interface{} {
 
 // Determine if the session has expired or not
 type Session struct {
+	Token    string
 	Username string
 	Expiry   time.Time
 }
