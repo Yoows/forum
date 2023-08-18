@@ -15,7 +15,7 @@ const Port = ":8080"
 var Routes = []Models.Route{
 	{Path: "/signin", Handler: SigninHandler, Method: "POST"},
 	{Path: "/signup", Handler: SignupHandler, Method: "POST"},
-	// {Path: "/welcome", Handler: Tools.WelcomeHandler, Method: "GET"},
+	//{Path: "/welcome", Handler: Tools.WelcomeHandler, Method: "GET"},
 }
 
 // Load HTML templates
