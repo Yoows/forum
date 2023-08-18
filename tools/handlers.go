@@ -15,6 +15,7 @@ import (
 const Port = ":8080"
 
 var Routes = []Models.Route{
+	{Path: "/", Handler: IndexHandler, Method: "GET"},
 	{Path: "/signin", Handler: SigninHandler, Method: "POST"},
 	{Path: "/signup", Handler: SignupHandler, Method: "POST"},
 	{Path: "/welcome", Handler: WelcomeHandler, Method: "GET"},
@@ -65,6 +66,7 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 			Expires: expiresAt,
 		})
 
+		http.Redirect(w, r, "/welcome", 200)
 	}
 }
 
@@ -101,6 +103,10 @@ func WelcomeHandler(w http.ResponseWriter, r *http.Request) {
 
 	// Finally, return the page after login/logout
 	RenderTemplate(w, "welcome", userSession)
+}
+
+func IndexHandler(w http.ResponseWriter, r *http.Request) {
+	RenderTemplate(w, "index", nil)
 }
 
 func LogoutHandler(w http.ResponseWriter, r *http.Request) {
