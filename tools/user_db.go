@@ -2,8 +2,10 @@ package Tools
 
 import (
 	"database/sql"
-	Models "forum/models"
 	"log"
+	"time"
+
+	Models "forum/models"
 
 	"golang.org/x/crypto/bcrypt"
 )
@@ -18,6 +20,7 @@ func ReadUser(rows *sql.Rows) []Models.User {
 	}
 	return users
 }
+
 func CreateUser(email, password, username string) {
 	db := OpenDB()
 	stmt, err := db.Prepare("INSERT INTO users(email, password, username) values(?,?,?)")
@@ -27,6 +30,18 @@ func CreateUser(email, password, username string) {
 	affected, _ := res.RowsAffected()
 	_ = affected
 	log.Printf("email:%s username:%s ; user created\n", email, username)
+	db.Close()
+}
+
+func CreateSession(token, username string, expiry time.Time) {
+	db := OpenDB()
+	stmt, err := db.Prepare("INSERT INTO sessions(token, username, expiry) values(?,?,?)")
+	HandleError(err, "preparing insertion of session")
+	res, err := stmt.Exec(token, username, expiry)
+	HandleError(err, "Excecuting insertion of an session")
+	affected, _ := res.RowsAffected()
+	_ = affected
+	log.Printf("Session with token +> %s for username +> %s created and expiry in %v\n", token, username, expiry)
 	db.Close()
 }
 
@@ -55,6 +70,30 @@ func CheckCredentials(email, password string) (Models.User, bool) {
 	HandleError(err, "querying from users")
 
 	var user Models.User
+	users := ReadDatabase(db, rowsUsers, user).([]Models.User)
+
+	var hashedPassword string
+
+	for _, user := range users {
+
+		hashedPassword = user.Password
+		err := bcrypt.CompareHashAndPassword([]byte(hashedPassword), []byte(password))
+
+		if user.Email == email && err == nil {
+			return user, true
+		}
+	}
+	db.Close()
+	return Models.User{}, false
+}
+
+func IfSessionExist(sessionToken, password string) (Models.User, bool) {
+	db := OpenDB()
+
+	rowsSessions, err := db.Query("SELECT * FROM sessions")
+	HandleError(err, "querying from sessions")
+
+	var session Models.User
 	users := ReadDatabase(db, rowsUsers, user).([]Models.User)
 
 	var hashedPassword string

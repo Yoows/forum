@@ -3,6 +3,7 @@ package Tools
 import (
 	"database/sql"
 	"log"
+	"time"
 
 	Models "forum/models"
 )
@@ -39,4 +40,14 @@ func ReadDatabase(db *sql.DB, rows *sql.Rows, lamda interface{}) interface{} {
 	}
 
 	return result
+}
+
+// Determine if the session has expired or not
+type Session struct {
+	Username string
+	Expiry   time.Time
+}
+
+func (s Session) isExpired() bool {
+	return s.Expiry.Before(time.Now())
 }

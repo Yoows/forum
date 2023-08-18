@@ -4,9 +4,11 @@ import (
 	"fmt"
 	"html/template"
 	"net/http"
+	"time"
 
 	Models "forum/models"
 
+	"github.com/gofrs/uuid"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -15,7 +17,7 @@ const Port = ":8080"
 var Routes = []Models.Route{
 	{Path: "/signin", Handler: SigninHandler, Method: "POST"},
 	{Path: "/signup", Handler: SignupHandler, Method: "POST"},
-	//{Path: "/welcome", Handler: Tools.WelcomeHandler, Method: "GET"},
+	{Path: "/welcome", Handler: WelcomeHandler, Method: "GET"},
 }
 
 // Load HTML templates
@@ -42,13 +44,45 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 
 		user, ok := CheckCredentials(email, password)
 
-		if ok {
-			fmt.Fprintf(w, "<script>alert('%s logged.')</script>", user.Username)
-		} else {
-			fmt.Fprintf(w, "<script>alert('Woops! Email Or password is incorrect.')</script>")
+		if !ok {
 			w.WriteHeader(http.StatusUnauthorized)
+			fmt.Fprintf(w, "<script>alert('Woops! Email Or password is incorrect.')</script>")
+			return
 		}
+
+		// Create a new random session token for the users who is logging
+		sessionToken := uuid.Must(uuid.NewV4()).String()
+		expiresAt := time.Now().Add(900 * time.Second)
+
+		CreateSession(sessionToken, user.Username, expiresAt)
+
+		// Finally, we set the client cookie for "session_token" as the session token we just generated
+		// we also set an expiry time of 900 seconds
+		http.SetCookie(w, &http.Cookie{
+			Name:    "session_forum_token",
+			Value:   sessionToken,
+			Expires: expiresAt,
+		})
+
 	}
+}
+
+func WelcomeHandler(w http.ResponseWriter, r *http.Request) {
+	// try catch an cookie if sent
+	c, err := r.Cookie("session_forum_token")
+	if err != nil {
+		if err == http.ErrNoCookie {
+			// mean than an cookies wasn't set in this case send unauthorized status (no welcoma page for the user)
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+
+		// For any other type of error, return a bad request status
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+
+	sessionToken := c.Value
 }
 
 func SignupHandler(w http.ResponseWriter, r *http.Request) {

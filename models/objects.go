@@ -3,6 +3,7 @@ package Models
 import (
 	"database/sql"
 	"net/http"
+	"time"
 )
 
 type Server struct {
@@ -38,4 +39,10 @@ type Comment struct {
 	ID      int
 	ID_Post int
 	Content string
+}
+
+// each session contains the username of the user and the time at which it expires
+type Session struct {
+	Username string
+	Expiry   time.Time
 }
