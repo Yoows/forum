@@ -69,7 +69,7 @@ func SignupHandler(w http.ResponseWriter, r *http.Request) {
 
 		_, ok := IfUserExist(username, email)
 		if ok {
-			fmt.Fprintf(w, "<script>alert('Woops! Email Or password already exists.')</script>")
+			fmt.Fprintf(w, "<script>alert('Woops! Email Or username already exists.')</script>")
 			return
 		}
 
