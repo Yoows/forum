@@ -10,8 +10,9 @@ import (
 )
 
 func main() {
-	http.HandleFunc("/", Tools.LoginHandler)
-	http.HandleFunc("/register", Tools.RegisterHandler)
+	for _, route := range Tools.Routes {
+		http.HandleFunc(route.Path, route.Handler)
+	}
 	/*******************/
 	http.Handle("/css/", http.StripPrefix("/css/", http.FileServer(http.Dir("./views/static/css/"))))
 	/*******************/

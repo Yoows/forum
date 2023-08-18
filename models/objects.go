@@ -1,9 +1,18 @@
 package Models
 
-import "database/sql"
+import (
+	"database/sql"
+	"net/http"
+)
 
 type Server struct {
 	DB *sql.DB
+}
+
+type Route struct {
+	Path    string
+	Handler http.HandlerFunc
+	Method  string
 }
 
 type User struct {

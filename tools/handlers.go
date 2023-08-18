@@ -4,9 +4,17 @@ import (
 	"fmt"
 	"html/template"
 	"net/http"
+
+	Models "forum/models"
 )
 
 const Port = ":8080"
+
+var Routes = []Models.Route{
+	{Path: "/signin", Handler: SigninHandler, Method: "POST"},
+	{Path: "/signup", Handler: SignupHandler, Method: "POST"},
+	// {Path: "/welcome", Handler: Tools.WelcomeHandler, Method: "GET"},
+}
 
 // Load HTML templates
 var templates = template.Must(template.ParseGlob("./views/templates/*.html"))
@@ -20,9 +28,9 @@ func RenderTemplate(w http.ResponseWriter, tmpl string, i interface{}) {
 	}
 }
 
-func LoginHandler(w http.ResponseWriter, r *http.Request) {
-	RenderTemplate(w, "login", nil)
-	if r.URL.Path != "/" {
+func SigninHandler(w http.ResponseWriter, r *http.Request) {
+	RenderTemplate(w, "signin", nil)
+	if r.URL.Path != "/signin" {
 		return
 	}
 
@@ -40,9 +48,9 @@ func LoginHandler(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func RegisterHandler(w http.ResponseWriter, r *http.Request) {
-	RenderTemplate(w, "register", nil)
-	if r.URL.Path != "/register" {
+func SignupHandler(w http.ResponseWriter, r *http.Request) {
+	RenderTemplate(w, "signup", nil)
+	if r.URL.Path != "/signup" {
 		return
 	}
 
