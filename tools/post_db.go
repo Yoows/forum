@@ -6,6 +6,12 @@ import (
 	"log"
 )
 
+// func GetPosts() []Models.Post {
+// 	db := OpenDB()
+
+// 	db.Close()
+// }
+
 func CreatePost(Content string, id_category, id_user int) {
 	db := OpenDB()
 	stmt, err := db.Prepare("INSERT INTO posts(post_content, id_category, id_user) values(?,?,?)")

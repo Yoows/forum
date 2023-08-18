@@ -8,24 +8,40 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-func ReadUser(rows *sql.Rows) []Models.User {
+func GetUsers() []Models.User {
 	var user Models.User
 	var users []Models.User
+	db := OpenDB()
+	rows, err := db.Query("SELECT * FROM users")
+	if err != nil {
+		HandleError(err, "Fetching users database.")
+		return nil
+	}
 	for rows.Next() {
 		err := rows.Scan(&user.ID, &user.Email, &user.Password, &user.Username)
-		HandleError(err, "Scanning tables users from db")
+		if err != nil {
+			HandleError(err, "Fetching users database.")
+			return users
+		}
 		users = append(users, user)
 	}
 	return users
 }
+
 func CreateUser(email, password, username string) {
 	db := OpenDB()
+
 	stmt, err := db.Prepare("INSERT INTO users(email, password, username) values(?,?,?)")
-	HandleError(err, "preparing insertion of user")
-	res, err := stmt.Exec(email, password, username)
-	HandleError(err, "Excecuting insertion of user")
-	affected, _ := res.RowsAffected()
-	_ = affected
+	if err != nil {
+		HandleError(err, "preparing insertion of user")
+		return
+	}
+
+	_, err = stmt.Exec(email, password, username)
+	if err != nil {
+		HandleError(err, "Excecuting insertion of user")
+		return
+	}
 	log.Printf("email:%s username:%s ; user created\n", email, username)
 	db.Close()
 }
@@ -33,11 +49,7 @@ func CreateUser(email, password, username string) {
 func IfUserExist(username, email string) (Models.User, bool) {
 	db := OpenDB()
 
-	rowsUsers, err := db.Query("SELECT * FROM users")
-	HandleError(err, "querying from users")
-
-	var user Models.User
-	users := ReadDatabase(db, rowsUsers, user).([]Models.User)
+	users := GetUsers()
 
 	for _, user := range users {
 		if user.Username == username || user.Email == email {
@@ -51,11 +63,7 @@ func IfUserExist(username, email string) (Models.User, bool) {
 func CheckCredentials(email, password string) (Models.User, bool) {
 	db := OpenDB()
 
-	rowsUsers, err := db.Query("SELECT * FROM users")
-	HandleError(err, "querying from users")
-
-	var user Models.User
-	users := ReadDatabase(db, rowsUsers, user).([]Models.User)
+	users := GetUsers()
 
 	var hashedPassword string
 
@@ -70,4 +78,16 @@ func CheckCredentials(email, password string) (Models.User, bool) {
 	}
 	db.Close()
 	return Models.User{}, false
+}
+
+// TODO: Delete very soon
+func ReadUser(rows *sql.Rows) []Models.User {
+	var user Models.User
+	var users []Models.User
+	for rows.Next() {
+		err := rows.Scan(&user.ID, &user.Email, &user.Password, &user.Username)
+		HandleError(err, "Scanning tables users from db")
+		users = append(users, user)
+	}
+	return users
 }

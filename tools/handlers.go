@@ -41,12 +41,11 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 		password := r.FormValue("password")
 
 		user, ok := CheckCredentials(email, password)
-
 		if ok {
 			fmt.Fprintf(w, "<script>alert('%s logged.')</script>", user.Username)
 		} else {
-			fmt.Fprintf(w, "<script>alert('Woops! Email Or password is incorrect.')</script>")
 			w.WriteHeader(http.StatusUnauthorized)
+			fmt.Fprintf(w, "<script>alert('Woops! Email Or password is incorrect.')</script>")
 		}
 	}
 }

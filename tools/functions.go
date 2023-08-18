@@ -15,12 +15,6 @@ func OpenDB() *sql.DB {
 	return db
 }
 
-func HandleError(err error, task string) {
-	if err != nil {
-		log.Printf("Error While %s | more=> %v\n", task, err)
-	}
-}
-
 func ReadDatabase(db *sql.DB, rows *sql.Rows, lamda interface{}) interface{} {
 	var result interface{}
 
@@ -39,4 +33,10 @@ func ReadDatabase(db *sql.DB, rows *sql.Rows, lamda interface{}) interface{} {
 	}
 
 	return result
+}
+
+func HandleError(err error, task string) {
+	if err != nil {
+		log.Printf("Error While %s | more=> %v\n", task, err)
+	}
 }
