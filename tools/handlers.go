@@ -46,24 +46,24 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	username := r.FormValue("username")
-	email := r.FormValue("email")
-	password := r.FormValue("password")
-	confPassword := r.FormValue("cpassword")
+	if r.Method == http.MethodPost {
+		username := r.FormValue("username")
+		email := r.FormValue("email")
+		password := r.FormValue("password")
+		confPassword := r.FormValue("cpassword")
 
-	if password != confPassword {
-		fmt.Fprintf(w, "<script>alert('Woops! Password is different.')</script>")
-		return
-	}
+		if password != confPassword {
+			fmt.Fprintf(w, "<script>alert('Woops! Password is different.')</script>")
+			return
+		}
 
-	_, ok := IfUserExist(username, email)
-	if ok {
-		fmt.Fprintf(w, "<script>alert('Woops! Email Or password already exists.')</script>")
-		return
-	}
+		_, ok := IfUserExist(username, email)
+		if ok {
+			fmt.Fprintf(w, "<script>alert('Woops! Email Or password already exists.')</script>")
+			return
+		}
 
-	if username != "" && email != "" {
 		CreateUser(email, password, username)
-		fmt.Fprintf(w, "<script>alert('Woops! Registration succesffully made.')</script>")
+		fmt.Fprintf(w, "<script>alert('Good! Registration succesffully made.')</script>")
 	}
 }
