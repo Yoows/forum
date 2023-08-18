@@ -18,6 +18,7 @@ var Routes = []Models.Route{
 	{Path: "/signin", Handler: SigninHandler, Method: "POST"},
 	{Path: "/signup", Handler: SignupHandler, Method: "POST"},
 	{Path: "/welcome", Handler: WelcomeHandler, Method: "GET"},
+	{Path: "/logout", Handler: LogoutHandler},
 }
 
 // Load HTML templates
@@ -83,7 +84,49 @@ func WelcomeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	//sessionToken := c.Value
+	sessionToken := c.Value
+	userSession, exists := IfSessionExist(sessionToken)
+
+	if !exists {
+		// If the session token is not present in database
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
+
+	if isExpired(userSession.Expiry) {
+		// TODO: add action to delete session in the database
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
+
+	// Finally, return the page after login/logout
+	RenderTemplate(w, "welcome", userSession)
+}
+
+func LogoutHandler(w http.ResponseWriter, r *http.Request) {
+	c, err := r.Cookie("session_token")
+	if err != nil {
+		if err == http.ErrNoCookie {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	sessionToken := c.Value
+	_ = sessionToken
+
+	// TODO: add action to delete session in the database
+
+	// We need to let the client know that the cookie is expired
+	// In the response, we set the session token to an empty
+	// value and set its expiry as the current time
+	http.SetCookie(w, &http.Cookie{
+		Name:    "session_forum_token",
+		Value:   "",
+		Expires: time.Now(),
+	})
 }
 
 func SignupHandler(w http.ResponseWriter, r *http.Request) {

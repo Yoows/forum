@@ -27,6 +27,7 @@ func GetUsers() []Models.User {
 		}
 		users = append(users, user)
 	}
+	db.Close()
 	return users
 }
 
@@ -69,6 +70,20 @@ func IfUserExist(username, email string) (Models.User, bool) {
 	return Models.User{}, false
 }
 
+func IfSessionExist(token string) (Models.Session, bool) {
+	db := OpenDB()
+
+	sessions := GetSessions()
+
+	for _, session := range sessions {
+		if session.Token == token {
+			return session, true
+		}
+	}
+	db.Close()
+	return Models.Session{}, false
+}
+
 func CheckCredentials(email, password string) (Models.User, bool) {
 	db := OpenDB()
 
@@ -85,6 +100,7 @@ func CheckCredentials(email, password string) (Models.User, bool) {
 			return user, true
 		}
 	}
+
 	db.Close()
 	return Models.User{}, false
 }
@@ -101,13 +117,23 @@ func ReadUser(rows *sql.Rows) []Models.User {
 	return users
 }
 
-func ReadSession(rows *sql.Rows) []Models.Session {
+func GetSessions() []Models.Session {
 	var session Models.Session
 	var sessions []Models.Session
-	for rows.Next() {
-		err := rows.Scan(&session.Token, &session.Email, &user.Password, &user.Username)
-		HandleError(err, "Scanning tables users from db")
-		users = append(users, user)
+	db := OpenDB()
+	rows, err := db.Query("SELECT * FROM sessions")
+	if err != nil {
+		HandleError(err, "Fetching users sessions.")
+		return nil
 	}
-	return users
+	for rows.Next() {
+		err := rows.Scan(&session.Token, &session.Username, &session.Expiry)
+		if err != nil {
+			HandleError(err, "Fetching users sessions.")
+			return sessions
+		}
+		sessions = append(sessions, session)
+	}
+	db.Close()
+	return sessions
 }
