@@ -46,6 +46,7 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 
 		user, ok := CheckCredentials(email, password)
 		if !ok {
+			fmt.Fprintf(w, "<script>alert('Woops! Email Or password is incorrect.')</script>")
 			w.WriteHeader(http.StatusUnauthorized)
 			RenderTemplate(w, "signin", nil)
 			return
@@ -61,7 +62,7 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 			Expires: expiresAt,
 		})
 
-		RenderTemplate(w, "welcome", user)
+		http.Redirect(w, r, "/welcome", http.StatusSeeOther)
 	} else {
 		RenderTemplate(w, "signin", nil)
 	}
@@ -118,14 +119,14 @@ func LogoutHandler(w http.ResponseWriter, r *http.Request) {
 
 	// TODO: add action to delete session in the database
 
-	// We need to let the client know that the cookie is expired
-	// In the response, we set the session token to an empty
-	// value and set its expiry as the current time
+	// We need to let the client know that the cookie is expired In the response, we set the session token to an empty
 	http.SetCookie(w, &http.Cookie{
 		Name:    sessionCookieName,
 		Value:   "",
 		Expires: time.Now(),
 	})
+
+	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
 func SignupHandler(w http.ResponseWriter, r *http.Request) {
