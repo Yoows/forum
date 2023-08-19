@@ -8,7 +8,6 @@ import (
 
 	Controller "forum/controllers"
 	Models "forum/models"
-	Tools "forum/tools"
 
 	"github.com/gofrs/uuid"
 	"golang.org/x/crypto/bcrypt"
@@ -62,7 +61,7 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 		// TO DO : Create session only if it doesn't already exist or if is expiry
 		// IF is expiry update it no create otherwise it will be repeted in the database
 		if exists {
-			if Tools.IsExpired(session.Expiry) {
+			if IsExpired(session.Expiry) {
 			}
 		} else {
 			Controller.CreateSession(sessionToken, user.Username, expiresAt)
@@ -101,7 +100,7 @@ func WelcomeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if Tools.IsExpired(userSession.Expiry) {
+	if IsExpired(userSession.Expiry) {
 		Controller.DeleteSession(userSession.Token)
 		w.WriteHeader(http.StatusUnauthorized)
 		// TO DO redirect to sign in page
