@@ -5,6 +5,7 @@ import (
 	"log"
 	"time"
 
+	Controllers "forum/controllers"
 	Models "forum/models"
 )
 
@@ -21,24 +22,24 @@ func ReadDatabase(db *sql.DB, rows *sql.Rows, lamda interface{}) interface{} {
 
 	switch lamda.(type) {
 	case Models.User:
-		result = ReadUser(rows)
+		result = Controllers.ReadUser(rows)
 
 	case Models.Post:
-		result = readPost(rows)
+		result = Controllers.ReadPost(rows)
 
 	case Models.Category:
-		result = readCategory(rows)
+		result = Controllers.ReadCategory(rows)
 
 	case Models.Comment:
-		result = readComment(rows)
+		result = Controllers.ReadComment(rows)
 	}
 
 	return result
 }
 
 // Determine if the session has expired or not
-func isExpired(expiry time.Time) bool {
-	return expiry.Before(time.Now())
+func IsExpired(expiry time.Time) bool {
+	return time.Now().After(expiry)
 }
 
 func HandleError(err error, task string) {

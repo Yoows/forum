@@ -6,7 +6,9 @@ import (
 	"net/http"
 	"time"
 
+	Controller "forum/controllers"
 	Models "forum/models"
+	Tools "forum/tools"
 
 	"github.com/gofrs/uuid"
 	"golang.org/x/crypto/bcrypt"
@@ -44,7 +46,7 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 		email := r.FormValue("email")
 		password := r.FormValue("password")
 
-		user, ok := CheckCredentials(email, password)
+		user, ok := Controller.CheckCredentials(email, password)
 		if !ok {
 			fmt.Fprintf(w, "<script>alert('Woops! Email Or password is incorrect.')</script>")
 			w.WriteHeader(http.StatusUnauthorized)
@@ -55,9 +57,16 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 		sessionToken := uuid.Must(uuid.NewV4()).String()
 		expiresAt := time.Now().Add(sessionDuration)
 
+		session, exists := Controller.IfSessionExist(sessionToken)
+
 		// TO DO : Create session only if it doesn't already exist or if is expiry
 		// IF is expiry update it no create otherwise it will be repeted in the database
-		CreateSession(sessionToken, user.Username, expiresAt)
+		if exists {
+			if Tools.IsExpired(session.Expiry) {
+			}
+		} else {
+			Controller.CreateSession(sessionToken, user.Username, expiresAt)
+		}
 
 		http.SetCookie(w, &http.Cookie{
 			Name:    sessionCookieName,
@@ -86,19 +95,18 @@ func WelcomeHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	sessionToken := c.Value
-	userSession, exists := IfSessionExist(sessionToken)
+	userSession, exists := Controller.IfSessionExist(sessionToken)
 	if !exists {
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
 
-	// Uncomment this part for checking session expiration
-	/* if isExpired(userSession.Expiry) {
-		// TODO: Delete the session from the database
-		http.Error(w, "Unauthorized", http.StatusUnauthorized)
-		// redirect to sign in page
+	if Tools.IsExpired(userSession.Expiry) {
+		Controller.DeleteSession(userSession.Token)
+		w.WriteHeader(http.StatusUnauthorized)
+		// TO DO redirect to sign in page
 		return
-	}*/
+	}
 
 	RenderTemplate(w, "welcome", userSession)
 }
@@ -121,7 +129,7 @@ func LogoutHandler(w http.ResponseWriter, r *http.Request) {
 
 	sessionToken := c.Value
 
-	DeleteSession(sessionToken)
+	Controller.DeleteSession(sessionToken)
 
 	// We need to let the client know that the cookie is expired In the response, we set the session token to an empty
 	http.SetCookie(w, &http.Cookie{
@@ -150,7 +158,7 @@ func SignupHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		_, ok := IfUserExist(username, email)
+		_, ok := Controller.IfUserExist(username, email)
 		if ok {
 			fmt.Fprintf(w, "<script>alert('Woops! Email Or username already exists.')</script>")
 			return
@@ -159,7 +167,7 @@ func SignupHandler(w http.ResponseWriter, r *http.Request) {
 		hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 		HandleError(err, "hasign password using bcrypt")
 
-		CreateUser(email, string(hashedPassword), username)
+		Controller.CreateUser(email, string(hashedPassword), username)
 		fmt.Fprintf(w, "<script>alert('Good! Registration succesffully made.')</script>")
 	}
 }

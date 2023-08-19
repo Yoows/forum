@@ -1,16 +1,18 @@
-package Tools
+package Controllers
 
 import (
 	"database/sql"
+
 	Models "forum/models"
+	Tools "forum/tools"
 )
 
-func readComment(rows *sql.Rows) []Models.Comment {
+func ReadComment(rows *sql.Rows) []Models.Comment {
 	var comment Models.Comment
 	var comments []Models.Comment
 	for rows.Next() {
 		err := rows.Scan(&comment.ID, &comment.Content)
-		HandleError(err, "Scanning tables comments from db")
+		Tools.HandleError(err, "Scanning tables comments from db")
 		comments = append(comments, comment)
 	}
 	return comments

@@ -1,28 +1,30 @@
-package Tools
+package Controllers
 
 import (
 	"database/sql"
-	Models "forum/models"
 	"log"
+
+	Models "forum/models"
+	Tools "forum/tools"
 )
 
-func readCategory(rows *sql.Rows) []Models.Category {
+func ReadCategory(rows *sql.Rows) []Models.Category {
 	var category Models.Category
 	var categories []Models.Category
 	for rows.Next() {
 		err := rows.Scan(&category.ID, &category.Content)
-		HandleError(err, "Scanning tables categories from db")
+		Tools.HandleError(err, "Scanning tables categories from db")
 		categories = append(categories, category)
 	}
 	return categories
 }
 
 func CreateCategory(Content string) {
-	db := OpenDB()
+	db := Tools.OpenDB()
 	stmt, err := db.Prepare("INSERT INTO categories(content) values(?)")
-	HandleError(err, "preparing insertion of category")
+	Tools.HandleError(err, "preparing insertion of category")
 	res, err := stmt.Exec(Content)
-	HandleError(err, "Excecuting insertion of category")
+	Tools.HandleError(err, "Excecuting insertion of category")
 	affected, _ := res.RowsAffected()
 	_ = affected
 	log.Printf("category:%s created\n", Content)
