@@ -1,11 +1,10 @@
-package Controllers
+package Tools
 
 import (
 	"database/sql"
 	"log"
 
 	Models "forum/models"
-	Tools "forum/tools"
 
 	"golang.org/x/crypto/bcrypt"
 )
@@ -13,16 +12,16 @@ import (
 func GetUsers() []Models.User {
 	var user Models.User
 	var users []Models.User
-	db := Tools.OpenDB()
+	db := OpenDB()
 	rows, err := db.Query("SELECT * FROM users")
 	if err != nil {
-		Tools.HandleError(err, "Fetching users database.")
+		HandleError(err, "Fetching users database.")
 		return nil
 	}
 	for rows.Next() {
 		err := rows.Scan(&user.ID, &user.Email, &user.Password, &user.Username)
 		if err != nil {
-			Tools.HandleError(err, "Fetching users database.")
+			HandleError(err, "Fetching users database.")
 			return users
 		}
 		users = append(users, user)
@@ -32,7 +31,7 @@ func GetUsers() []Models.User {
 }
 
 func IfUserExist(username, email string) (Models.User, bool) {
-	db := Tools.OpenDB()
+	db := OpenDB()
 
 	users := GetUsers()
 
@@ -46,12 +45,12 @@ func IfUserExist(username, email string) (Models.User, bool) {
 }
 
 func CreateUser(email, password, username string) {
-	db := Tools.OpenDB()
+	db := OpenDB()
 
 	stmt, err := db.Prepare("INSERT INTO users(email, password, username) values(?,?,?)")
-	Tools.HandleError(err, "preparing insertion of user")
+	HandleError(err, "preparing insertion of user")
 	res, err := stmt.Exec(email, password, username)
-	Tools.HandleError(err, "Excecuting insertion of user")
+	HandleError(err, "Excecuting insertion of user")
 	affected, _ := res.RowsAffected()
 	_ = affected
 	log.Printf("email:%s username:%s ; user created\n", email, username)
@@ -82,7 +81,7 @@ func ReadUser(rows *sql.Rows) []Models.User {
 	var users []Models.User
 	for rows.Next() {
 		err := rows.Scan(&user.ID, &user.Email, &user.Password, &user.Username)
-		Tools.HandleError(err, "Scanning tables users from db")
+		HandleError(err, "Scanning tables users from db")
 		users = append(users, user)
 	}
 	return users

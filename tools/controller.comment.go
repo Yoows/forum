@@ -1,10 +1,9 @@
-package Controllers
+package Tools
 
 import (
 	"database/sql"
 
 	Models "forum/models"
-	Tools "forum/tools"
 )
 
 func ReadComment(rows *sql.Rows) []Models.Comment {
@@ -12,7 +11,7 @@ func ReadComment(rows *sql.Rows) []Models.Comment {
 	var comments []Models.Comment
 	for rows.Next() {
 		err := rows.Scan(&comment.ID, &comment.Content)
-		Tools.HandleError(err, "Scanning tables comments from db")
+		HandleError(err, "Scanning tables comments from db")
 		comments = append(comments, comment)
 	}
 	return comments
