@@ -46,6 +46,7 @@ func CreateUser(email, password, username string) {
 
 func CreateSession(token, username string, expiry time.Time) {
 	db := OpenDB()
+	defer db.Close()
 	stmt, err := db.Prepare("INSERT INTO sessions(token, username, expiry) values(?,?,?)")
 	HandleError(err, "preparing insertion of session")
 	res, err := stmt.Exec(token, username, expiry)
@@ -53,7 +54,17 @@ func CreateSession(token, username string, expiry time.Time) {
 	affected, _ := res.RowsAffected()
 	_ = affected
 	log.Printf("Session with token +> %s for username +> %s created and expiry in %v\n", token, username, expiry)
-	db.Close()
+}
+
+func DeleteSession(token string) {
+	db := OpenDB()
+	defer db.Close()
+	stmt, err := db.Prepare("delete from sessions where token=?")
+	HandleError(err, "preparing delete session")
+	res, err := stmt.Exec(token)
+	HandleError(err, "executing delete session")
+	affected, _ := res.RowsAffected()
+	_ = affected
 }
 
 func IfUserExist(username, email string) (Models.User, bool) {

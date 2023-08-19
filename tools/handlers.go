@@ -54,6 +54,9 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 
 		sessionToken := uuid.Must(uuid.NewV4()).String()
 		expiresAt := time.Now().Add(sessionDuration)
+
+		// TO DO : Create session only if it doesn't already exist or if is expiry
+		// IF is expiry update it no create otherwise it will be repeted in the database
 		CreateSession(sessionToken, user.Username, expiresAt)
 
 		http.SetCookie(w, &http.Cookie{
@@ -93,6 +96,7 @@ func WelcomeHandler(w http.ResponseWriter, r *http.Request) {
 	/* if isExpired(userSession.Expiry) {
 		// TODO: Delete the session from the database
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		// redirect to sign in page
 		return
 	}*/
 
@@ -104,7 +108,7 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func LogoutHandler(w http.ResponseWriter, r *http.Request) {
-	c, err := r.Cookie("session_token")
+	c, err := r.Cookie(sessionCookieName)
 	if err != nil {
 		if err == http.ErrNoCookie {
 			w.WriteHeader(http.StatusUnauthorized)
@@ -114,10 +118,10 @@ func LogoutHandler(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusBadRequest)
 		return
 	}
-	sessionToken := c.Value
-	_ = sessionToken
 
-	// TODO: add action to delete session in the database
+	sessionToken := c.Value
+
+	DeleteSession(sessionToken)
 
 	// We need to let the client know that the cookie is expired In the response, we set the session token to an empty
 	http.SetCookie(w, &http.Cookie{
