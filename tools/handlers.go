@@ -58,10 +58,10 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 
 		session, exists := Controller.IfSessionExist(sessionToken)
 
-		// TO DO : Create session only if it doesn't already exist or if is expiry
-		// IF is expiry update it no create otherwise it will be repeted in the database
+		// if session exists juste update the expiry date don't create a new row in the table sessions
 		if exists {
 			if IsExpired(session.Expiry) {
+				Controller.UpdateSession(session.Token, expiresAt)
 			}
 		} else {
 			Controller.CreateSession(sessionToken, user.Username, expiresAt)

@@ -1,7 +1,6 @@
 package Controllers
 
 import (
-	"database/sql"
 	"log"
 	"time"
 
@@ -68,15 +67,13 @@ func DeleteSession(token string) {
 	_ = affected
 }
 
-func UpdateSession(db *sql.DB) {
-	stmt, err := db.Prepare("UPDATE person set lastname=? where uid=?")
-	if err != nil {
-		log.Fatal(err)
-	}
-	res, err := stmt.Exec("smith", 1)
-	if err != nil {
-		log.Fatal(err)
-	}
+func UpdateSession(token string, newExpiry time.Time) {
+	db := Tools.OpenDB()
+	defer db.Close()
+	stmt, err := db.Prepare("UPDATE sessions set expiry=? where token=?")
+	Tools.HandleError(err, "preparing update session")
+	res, err := stmt.Exec(newExpiry, token)
+	Tools.HandleError(err, "executing update session")
 	affected, _ := res.RowsAffected()
-	log.Printf("Affected rows %d", affected)
+	_ = affected
 }
