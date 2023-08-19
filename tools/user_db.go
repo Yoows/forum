@@ -71,16 +71,17 @@ func IfUserExist(username, email string) (Models.User, bool) {
 }
 
 func IfSessionExist(token string) (Models.Session, bool) {
-	db := OpenDB()
-
-	sessions := GetSessions()
+	sessions, err := GetSessions()
+	if err != nil {
+		HandleError(err, "Fetching users sessions.")
+		return Models.Session{}, false
+	}
 
 	for _, session := range sessions {
 		if session.Token == token {
 			return session, true
 		}
 	}
-	db.Close()
 	return Models.Session{}, false
 }
 
@@ -117,23 +118,23 @@ func ReadUser(rows *sql.Rows) []Models.User {
 	return users
 }
 
-func GetSessions() []Models.Session {
-	var session Models.Session
+func GetSessions() ([]Models.Session, error) {
 	var sessions []Models.Session
 	db := OpenDB()
-	rows, err := db.Query("SELECT * FROM sessions")
+	defer db.Close()
+
+	rows, err := db.Query("SELECT token, username, expiry FROM sessions")
 	if err != nil {
-		HandleError(err, "Fetching users sessions.")
-		return nil
+		return nil, err
 	}
+	defer rows.Close()
+
 	for rows.Next() {
-		err := rows.Scan(&session.Token, &session.Username, &session.Expiry)
-		if err != nil {
-			HandleError(err, "Fetching users sessions.")
-			return sessions
+		var session Models.Session
+		if err := rows.Scan(&session.Token, &session.Username, &session.Expiry); err != nil {
+			return sessions, err
 		}
 		sessions = append(sessions, session)
 	}
-	db.Close()
-	return sessions
+	return sessions, nil
 }

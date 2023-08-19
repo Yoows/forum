@@ -14,6 +14,11 @@ import (
 
 const Port = ":8080"
 
+const (
+	sessionCookieName = "session_forum_token"
+	sessionDuration   = 900 * time.Second // 15 minutes
+)
+
 var Routes = []Models.Route{
 	{Path: "/", Handler: IndexHandler, Method: "GET"},
 	{Path: "/signin", Handler: SigninHandler, Method: "POST"},
@@ -35,52 +40,42 @@ func RenderTemplate(w http.ResponseWriter, tmpl string, i interface{}) {
 }
 
 func SigninHandler(w http.ResponseWriter, r *http.Request) {
-	RenderTemplate(w, "signin", nil)
-	if r.URL.Path != "/signin" {
-		return
-	}
-
 	if r.Method == http.MethodPost {
 		email := r.FormValue("email")
 		password := r.FormValue("password")
 
 		user, ok := CheckCredentials(email, password)
-		if ok {
-			fmt.Fprintf(w, "<script>alert('%s logged.')</script>", user.Username)
-		} else {
+		if !ok {
 			w.WriteHeader(http.StatusUnauthorized)
-			fmt.Fprintf(w, "<script>alert('Woops! Email Or password is incorrect.')</script>")
+			RenderTemplate(w, "signin", nil)
+			return
 		}
 
-		// Create a new random session token for the users who is logging
 		sessionToken := uuid.Must(uuid.NewV4()).String()
-		expiresAt := time.Now().Add(900 * time.Second)
-
+		expiresAt := time.Now().Add(sessionDuration)
 		CreateSession(sessionToken, user.Username, expiresAt)
 
-		// Finally, we set the client cookie for "session_token" as the session token we just generated
-		// we also set an expiry time of 900 seconds
 		http.SetCookie(w, &http.Cookie{
-			Name:    "session_forum_token",
+			Name:    sessionCookieName,
 			Value:   sessionToken,
 			Expires: expiresAt,
 		})
 
-		http.Redirect(w, r, "/welcome", 200)
+		RenderTemplate(w, "welcome", user)
+	} else {
+		RenderTemplate(w, "signin", nil)
 	}
 }
 
 func WelcomeHandler(w http.ResponseWriter, r *http.Request) {
-	// try catch an cookie if sent
-	c, err := r.Cookie("session_forum_token")
-	_ = c
+	// catch the cookie sent by login handler
+	c, err := r.Cookie(sessionCookieName)
 	if err != nil {
 		if err == http.ErrNoCookie {
-			// mean than an cookies wasn't set in this case send unauthorized status (no welcoma page for the user)
+			// If the cookie is not set, return an unauthorized status
 			w.WriteHeader(http.StatusUnauthorized)
 			return
 		}
-
 		// For any other type of error, return a bad request status
 		w.WriteHeader(http.StatusBadRequest)
 		return
@@ -88,20 +83,18 @@ func WelcomeHandler(w http.ResponseWriter, r *http.Request) {
 
 	sessionToken := c.Value
 	userSession, exists := IfSessionExist(sessionToken)
-
 	if !exists {
-		// If the session token is not present in database
-		w.WriteHeader(http.StatusUnauthorized)
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
 
-	if isExpired(userSession.Expiry) {
-		// TODO: add action to delete session in the database
-		w.WriteHeader(http.StatusUnauthorized)
+	// Uncomment this part for checking session expiration
+	/* if isExpired(userSession.Expiry) {
+		// TODO: Delete the session from the database
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
-	}
+	}*/
 
-	// Finally, return the page after login/logout
 	RenderTemplate(w, "welcome", userSession)
 }
 
@@ -129,7 +122,7 @@ func LogoutHandler(w http.ResponseWriter, r *http.Request) {
 	// In the response, we set the session token to an empty
 	// value and set its expiry as the current time
 	http.SetCookie(w, &http.Cookie{
-		Name:    "session_forum_token",
+		Name:    sessionCookieName,
 		Value:   "",
 		Expires: time.Now(),
 	})
