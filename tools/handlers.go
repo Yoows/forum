@@ -62,6 +62,13 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 			if IsExpired(session.Expiry) {
 				UpdateSession(session.Token, expiresAt)
 			}
+		}
+		//Check if an user already have a session. If it is the case it deletes the ancient session and creates a new.
+		// We cannot have two differents session on our forum -> audit
+		session, checkSession := UserHasAlreadyASession(user.Username)
+		if checkSession {
+			DeleteSession(session.Token)
+			CreateSession(sessionToken, user.Username, expiresAt)
 		} else {
 			CreateSession(sessionToken, user.Username, expiresAt)
 		}
