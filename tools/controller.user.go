@@ -48,11 +48,16 @@ func CreateUser(email, password, username string) {
 	db := OpenDB()
 
 	stmt, err := db.Prepare("INSERT INTO users(email, password, username) values(?,?,?)")
-	HandleError(err, "preparing insertion of user")
+	if err != nil {
+		HandleError(err, "preparing insertion of user")
+		return
+	}
 	res, err := stmt.Exec(email, password, username)
-	HandleError(err, "Excecuting insertion of user")
-	affected, _ := res.RowsAffected()
-	_ = affected
+	if err != nil {
+		HandleError(err, "Excecuting insertion of user")
+		return
+	}
+	res.RowsAffected()
 	log.Printf("email:%s username:%s ; user created\n", email, username)
 	db.Close()
 }
@@ -81,7 +86,10 @@ func ReadUser(rows *sql.Rows) []Models.User {
 	var users []Models.User
 	for rows.Next() {
 		err := rows.Scan(&user.ID, &user.Email, &user.Password, &user.Username)
-		HandleError(err, "Scanning tables users from db")
+		if err != nil {
+			HandleError(err, "Scanning tables users from db")
+			return users
+		}
 		users = append(users, user)
 	}
 	return users

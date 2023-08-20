@@ -47,11 +47,17 @@ func CreateSession(token, username string, expiry time.Time) {
 	db := OpenDB()
 	defer db.Close()
 	stmt, err := db.Prepare("INSERT INTO sessions(token, username, expiry) values(?,?,?)")
-	HandleError(err, "preparing insertion of session")
+	if err != nil {
+		HandleError(err, "preparing insertion of session")
+		return
+
+	}
 	res, err := stmt.Exec(token, username, expiry)
-	HandleError(err, "Excecuting insertion of an session")
-	affected, _ := res.RowsAffected()
-	_ = affected
+	if err != nil {
+		HandleError(err, "Excecuting insertion of an session")
+		return
+	}
+	res.RowsAffected()
 	log.Printf("Session with token +> %s for username +> %s created and expiry in %v\n", token, username, expiry)
 }
 
@@ -60,19 +66,29 @@ func DeleteSession(token string) {
 	defer db.Close()
 	stmt, err := db.Prepare("delete from sessions where token=?")
 	HandleError(err, "preparing delete session")
+	if err != nil {
+		return
+	}
 	res, err := stmt.Exec(token)
-	HandleError(err, "executing delete session")
-	affected, _ := res.RowsAffected()
-	_ = affected
+	if err != nil {
+		HandleError(err, "executing delete session")
+		return
+	}
+	res.RowsAffected()
 }
 
 func UpdateSession(token string, newExpiry time.Time) {
 	db := OpenDB()
 	defer db.Close()
 	stmt, err := db.Prepare("UPDATE sessions set expiry=? where token=?")
-	HandleError(err, "preparing update session")
+	if err != nil {
+		HandleError(err, "preparing update session")
+		return
+	}
 	res, err := stmt.Exec(newExpiry, token)
-	HandleError(err, "executing update session")
-	affected, _ := res.RowsAffected()
-	_ = affected
+	if err != nil {
+		HandleError(err, "executing update session")
+		return
+	}
+	res.RowsAffected()
 }

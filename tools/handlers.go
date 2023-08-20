@@ -102,7 +102,8 @@ func WelcomeHandler(w http.ResponseWriter, r *http.Request) {
 	if IsExpired(userSession.Expiry) {
 		DeleteSession(userSession.Token)
 		w.WriteHeader(http.StatusUnauthorized)
-		// TO DO redirect to sign in page
+		// TODO redirect to sign in page
+		http.Redirect(w, r, "/", http.StatusSeeOther)
 		return
 	}
 

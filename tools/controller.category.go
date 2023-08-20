@@ -12,7 +12,10 @@ func ReadCategory(rows *sql.Rows) []Models.Category {
 	var categories []Models.Category
 	for rows.Next() {
 		err := rows.Scan(&category.ID, &category.Content)
-		HandleError(err, "Scanning tables categories from db")
+		if err != nil {
+			HandleError(err, "Scanning tables categories from db")
+			return categories
+		}
 		categories = append(categories, category)
 	}
 	return categories
@@ -21,11 +24,16 @@ func ReadCategory(rows *sql.Rows) []Models.Category {
 func CreateCategory(Content string) {
 	db := OpenDB()
 	stmt, err := db.Prepare("INSERT INTO categories(content) values(?)")
-	HandleError(err, "preparing insertion of category")
+	if err != nil {
+		HandleError(err, "preparing insertion of category")
+		return
+	}
 	res, err := stmt.Exec(Content)
-	HandleError(err, "Excecuting insertion of category")
-	affected, _ := res.RowsAffected()
-	_ = affected
+	if err != nil {
+		HandleError(err, "Excecuting insertion of category")
+		return
+	}
+	res.RowsAffected()
 	log.Printf("category:%s created\n", Content)
 	db.Close()
 }

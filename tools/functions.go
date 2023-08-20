@@ -19,6 +19,7 @@ func IsExpired(expiry time.Time) bool {
 	return time.Now().After(expiry)
 }
 
+// Print the error while achieving a given task.
 func HandleError(err error, task string) {
 	if err != nil {
 		log.Printf("Error While %s | more=> %v\n", task, err)
