@@ -55,14 +55,6 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 		sessionToken := uuid.Must(uuid.NewV4()).String()
 		expiresAt := time.Now().Add(sessionDuration)
 
-		session, exists := IfSessionExist(sessionToken)
-
-		// if session exists juste update the expiry date don't create a new row in the table sessions
-		if exists {
-			if IsExpired(session.Expiry) {
-				UpdateSession(session.Token, expiresAt)
-			}
-		}
 		//Check if an user already have a session. If it is the case it deletes the ancient session and creates a new.
 		// We cannot have two differents session on our forum -> audit
 		session, checkSession := UserHasAlreadyASession(user.Username)
@@ -171,7 +163,10 @@ func SignupHandler(w http.ResponseWriter, r *http.Request) {
 		}
 
 		hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
-		HandleError(err, "hasign password using bcrypt")
+		if err != nil {
+			HandleError(err, "hasign password using bcrypt")
+			return
+		}
 
 		CreateUser(email, string(hashedPassword), username)
 		fmt.Fprintf(w, "<script>alert('Good! Registration succesffully made.')</script>")

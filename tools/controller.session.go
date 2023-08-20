@@ -28,7 +28,6 @@ func GetSessions() ([]Models.Session, error) {
 	return sessions, nil
 }
 
-// À quoi ça sert je crois que uuid donne déjà des identifiants uniques très improbables d'avoir deux sessions pareilles
 func IfSessionExist(token string) (Models.Session, bool) {
 	sessions, err := GetSessions()
 	if err != nil {
