@@ -8,6 +8,8 @@
     <title>Welcome</title>
   </head>
   <body>
+    {{template "navbar_connected"}}
+
     <h1>Welcome {{ .Username }}</h1>
 
     <p class="login-register-text"><a href="/logout">logout</a>.</p>
