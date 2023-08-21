@@ -42,6 +42,7 @@ func IfSessionExist(token string) (Models.Session, bool) {
 	}
 	return Models.Session{}, false
 }
+
 func UserHasAlreadyASession(username string) (Models.Session, bool) {
 	sessions, err := GetSessions()
 	if err != nil {
@@ -72,7 +73,7 @@ func CreateSession(token, username string, expiry time.Time) {
 		return
 	}
 	res.RowsAffected()
-	log.Printf("Session with token +> %s for username +> %s created and expiry in %v\n", token, username, expiry)
+	log.Printf("Session with token as +> %s for username +> %s created and expiry in %v\n", token, username, expiry)
 }
 
 func DeleteSession(token string) {
