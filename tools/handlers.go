@@ -25,11 +25,6 @@ var Routes = []Models.Route{
 	{Path: "/signup", Handler: SignupHandler, Method: "POST"},
 	{Path: "/welcome", Handler: WelcomeHandler, Method: "GET"},
 	{Path: "/logout", Handler: LogoutHandler},
-	{Path: "/test", Handler: TestHandler},
-}
-
-func TestHandler(w http.ResponseWriter, r *http.Request) {
-	RenderTemplate(w, "navbar", nil)
 }
 
 // Load HTML templates
