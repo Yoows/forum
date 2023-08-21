@@ -25,6 +25,11 @@ var Routes = []Models.Route{
 	{Path: "/signup", Handler: SignupHandler, Method: "POST"},
 	{Path: "/welcome", Handler: WelcomeHandler, Method: "GET"},
 	{Path: "/logout", Handler: LogoutHandler},
+	{Path: "/test", Handler: TestHandler},
+}
+
+func TestHandler(w http.ResponseWriter, r *http.Request) {
+	RenderTemplate(w, "navbar", nil)
 }
 
 // Load HTML templates
@@ -55,7 +60,7 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 		sessionToken := uuid.Must(uuid.NewV4()).String()
 		expiresAt := time.Now().Add(sessionDuration)
 
-		//Check if an user already have a session. If it is the case it deletes the ancient session and creates a new.
+		// Check if an user already have a session. If it is the case it deletes the ancient session and creates a new.
 		// We cannot have two differents session on our forum -> audit
 		session, checkSession := UserHasAlreadyASession(user.Username)
 		if checkSession {
