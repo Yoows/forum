@@ -10,6 +10,6 @@
   <body>
     {{if .Session.Token}} {{template "navbar_connected.html"}} {{else}} {{template "navbar_disconnected.html"}} {{end}}
 
-    <h1>Welcome {{ .Username }}</h1>
+    <h1>Welcome {{ .Session.Username }}</h1>
   </body>
 </html>

@@ -120,37 +120,27 @@ func WelcomeHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func IndexHandler(w http.ResponseWriter, r *http.Request) {
-	// catch the cookie sent by login handler
+	// Catch the cookie sent by login handler
 	c, err := r.Cookie(sessionCookieName)
-	if err != nil {
-		if err == http.ErrNoCookie {
-			// If the cookie is not set, return an unauthorized status
-			w.WriteHeader(http.StatusUnauthorized)
+	if err == nil {
+		sessionToken := c.Value
+		userSession, exists := IfSessionExist(sessionToken)
+		if exists && !IsExpired(userSession.Expiry) {
+			// Display navbar connected if the session is valid
+			posts := GetPostsWithUserAndCategory()
+			data := Models.DataForHtml{
+				Session: userSession,
+				Lambda:  posts,
+			}
+			RenderTemplate(w, "index", data)
 			return
 		}
-		// For any other type of error, return a bad request status
-		w.WriteHeader(http.StatusBadRequest)
-		return
 	}
 
-	sessionToken := c.Value
-	userSession, exists := IfSessionExist(sessionToken)
-	if !exists {
-		http.Error(w, "Unauthorized", http.StatusUnauthorized)
-		return
-	}
-
-	if IsExpired(userSession.Expiry) {
-		DeleteSession(userSession.Token)
-		w.WriteHeader(http.StatusUnauthorized)
-		// TODO redirect to sign in page
-		http.Redirect(w, r, "/", http.StatusSeeOther)
-		return
-	}
-
+	// If there's no valid session or no cookie, display nav bar disconected
 	posts := GetPostsWithUserAndCategory()
 	data := Models.DataForHtml{
-		Session: userSession,
+		Session: Models.Session{},
 		Lambda:  posts,
 	}
 	RenderTemplate(w, "index", data)
