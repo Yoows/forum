@@ -41,7 +41,28 @@ func RenderTemplate(w http.ResponseWriter, tmpl string, i interface{}) {
 }
 
 func AboutHandler(w http.ResponseWriter, r *http.Request) {
-	RenderTemplate(w, "about", nil)
+	// Catch the cookie sent by login handler
+	c, err := r.Cookie(sessionCookieName)
+	if err == nil {
+		sessionToken := c.Value
+		userSession, exists := IfSessionExist(sessionToken)
+		if exists && !IsExpired(userSession.Expiry) {
+			// Display navbar connected if the session is valid
+			data := Models.DataForHtml{
+				Session: userSession,
+				Lambda:  nil,
+			}
+			RenderTemplate(w, "about", data)
+			return
+		}
+	}
+
+	// If there's no valid session or no cookie, display nav bar disconected
+	data := Models.DataForHtml{
+		Session: Models.Session{},
+		Lambda:  nil,
+	}
+	RenderTemplate(w, "about", data)
 }
 
 func SigninHandler(w http.ResponseWriter, r *http.Request) {
