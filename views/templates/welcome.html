@@ -8,7 +8,7 @@
     <title>Welcome</title>
   </head>
   <body>
-    {{template "navbar_connected.html"}}
+    {{if .Session.Token}} {{template "navbar_connected.html"}} {{else}} {{template "navbar_disconnected.html"}} {{end}}
 
     <h1>Welcome {{ .Username }}</h1>
   </body>

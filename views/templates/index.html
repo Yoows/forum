@@ -9,14 +9,15 @@
   </head>
   <body>
     <!-- Ajoute la section nav bar -->
-    {{template "navbar_disconnected.html"}}
+    {{if .Session.Token}} {{template "navbar_connected.html"}} {{else}} {{template "navbar_disconnected.html"}} {{end}}
+
     <!-- Body -->
     <div class="header">
       <h2>Forum</h2>
     </div>
     <div class="row">
       <div class="leftcolumn">
-        {{range .}}
+        {{range .Lambda}}
         <div class="card">
           <h2>{{.Title}} by {{.Username}}</h2>
           <h5>{{.Category}}</h5>

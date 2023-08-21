@@ -111,12 +111,49 @@ func WelcomeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	RenderTemplate(w, "welcome", userSession)
+	data := Models.DataForHtml{
+		Session: userSession,
+		Lambda:  nil,
+	}
+
+	RenderTemplate(w, "welcome", data)
 }
 
 func IndexHandler(w http.ResponseWriter, r *http.Request) {
+	// catch the cookie sent by login handler
+	c, err := r.Cookie(sessionCookieName)
+	if err != nil {
+		if err == http.ErrNoCookie {
+			// If the cookie is not set, return an unauthorized status
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		// For any other type of error, return a bad request status
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+
+	sessionToken := c.Value
+	userSession, exists := IfSessionExist(sessionToken)
+	if !exists {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	if IsExpired(userSession.Expiry) {
+		DeleteSession(userSession.Token)
+		w.WriteHeader(http.StatusUnauthorized)
+		// TODO redirect to sign in page
+		http.Redirect(w, r, "/", http.StatusSeeOther)
+		return
+	}
+
 	posts := GetPostsWithUserAndCategory()
-	RenderTemplate(w, "index", posts)
+	data := Models.DataForHtml{
+		Session: userSession,
+		Lambda:  posts,
+	}
+	RenderTemplate(w, "index", data)
 }
 
 func LogoutHandler(w http.ResponseWriter, r *http.Request) {

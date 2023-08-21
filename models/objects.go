@@ -55,3 +55,8 @@ type Session struct {
 	Username string
 	Expiry   time.Time
 }
+
+type DataForHtml struct {
+	Session Session
+	Lambda  interface{}
+}
