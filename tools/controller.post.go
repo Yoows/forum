@@ -7,12 +7,6 @@ import (
 	Models "forum/models"
 )
 
-// func GetPosts() []Models.Post {
-// 	db := OpenDB()
-
-// 	db.Close()
-// }
-
 func CreatePost(Content string, id_category, id_user int) {
 	db := OpenDB()
 	defer db.Close()
@@ -28,6 +22,28 @@ func CreatePost(Content string, id_category, id_user int) {
 	}
 	res.RowsAffected()
 	log.Printf("Content:%s id_category:%d id_user:%d created\n", Content, id_category, id_user)
+}
+
+func GetPostsWithUserAndCategory() []Models.PostUserCategory {
+	var post Models.PostUserCategory
+	var posts []Models.PostUserCategory
+	db := OpenDB()
+	defer db.Close()
+	rows, err := db.Query(`SELECT post_title, post_content, username, email, content 
+		FROM posts NATURAL JOIN users NATURAL JOIN categories`)
+	if err != nil {
+		HandleError(err, "Fetching posts database.")
+		return nil
+	}
+	for rows.Next() {
+		err := rows.Scan(&post.Title, &post.Content, &post.Username, &post.User_Email, &post.Category)
+		if err != nil {
+			HandleError(err, "Fetching users database.")
+			return posts
+		}
+		posts = append(posts, post)
+	}
+	return posts
 }
 
 func ReadPost(rows *sql.Rows) []Models.Post {

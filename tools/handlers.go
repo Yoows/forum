@@ -110,7 +110,8 @@ func WelcomeHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func IndexHandler(w http.ResponseWriter, r *http.Request) {
-	RenderTemplate(w, "index", nil)
+	posts := GetPostsWithUserAndCategory()
+	RenderTemplate(w, "index", posts)
 }
 
 func LogoutHandler(w http.ResponseWriter, r *http.Request) {

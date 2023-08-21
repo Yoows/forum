@@ -30,6 +30,14 @@ type Post struct {
 	ID_User     int
 }
 
+type PostUserCategory struct {
+	Title      string
+	Content    string
+	Username   string
+	User_Email string
+	Category   string
+}
+
 type Category struct {
 	ID      int
 	Content string
