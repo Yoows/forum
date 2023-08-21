@@ -15,6 +15,7 @@ func main() {
 	}
 	/*******************/
 	http.Handle("/css/", http.StripPrefix("/css/", http.FileServer(http.Dir("./views/static/css/"))))
+	http.Handle("/assets/", http.StripPrefix("/assets/", http.FileServer(http.Dir("./views/static/assets/"))))
 	/*******************/
 	log.Println("Server started and listenning on port", Tools.Port)
 	log.Println("http://localhost" + Tools.Port)

@@ -1,0 +1,54 @@
+body {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+.container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.left {
+    min-height: 60vh;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+}
+
+.title {
+    width: 100%;
+    text-align: center;
+    color: #04aa6d;
+    font-family: 'Dancing Script', cursive;
+    font-size: 20px;
+}
+.slogan {
+    font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+    font-size: 25px;
+    letter-spacing: 2px;
+    width: 35%;
+    text-align: center;
+}
+.text {
+    width: 70%;
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-size: 20px;
+    text-align: center; 
+    font-weight: 600;
+}
+.join {
+    width: 70%;
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-size: 20px;
+    text-align: center;
+}
+.right {
+    max-width: 30%;
+    margin-right: 200px;
+}
+.contenu {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}

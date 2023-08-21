@@ -24,6 +24,7 @@ var Routes = []Models.Route{
 	{Path: "/signin", Handler: SigninHandler, Method: "POST"},
 	{Path: "/signup", Handler: SignupHandler, Method: "POST"},
 	{Path: "/welcome", Handler: WelcomeHandler, Method: "GET"},
+	{Path: "/about", Handler: AboutHandler, Method: "GET"},
 	{Path: "/logout", Handler: LogoutHandler},
 }
 
@@ -38,7 +39,9 @@ func RenderTemplate(w http.ResponseWriter, tmpl string, i interface{}) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
 }
-
+func AboutHandler(w http.ResponseWriter, r *http.Request) {
+	RenderTemplate(w, "about", nil)
+}
 func SigninHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodPost {
 		email := r.FormValue("email")
