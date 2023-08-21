@@ -39,9 +39,11 @@ func RenderTemplate(w http.ResponseWriter, tmpl string, i interface{}) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
 }
+
 func AboutHandler(w http.ResponseWriter, r *http.Request) {
 	RenderTemplate(w, "about", nil)
 }
+
 func SigninHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodPost {
 		email := r.FormValue("email")
