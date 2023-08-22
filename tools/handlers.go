@@ -41,27 +41,28 @@ func RenderTemplate(w http.ResponseWriter, tmpl string, i interface{}) {
 
 func AboutHandler(w http.ResponseWriter, r *http.Request) {
 	// Catch the cookie sent by login handler
+
 	c, err := r.Cookie(sessionCookieName)
 	if err == nil {
 		sessionToken := c.Value
 		userSession, exists := IfSessionExist(sessionToken)
 		if exists && !IsExpired(userSession.Expiry) {
 			// Display navbar connected if the session is valid
-			data := Models.DataForHtml{
+			HtmlResponse := Models.HtmlResponse{
 				Session: userSession,
-				Lambda:  nil,
+				Data:    nil,
 			}
-			RenderTemplate(w, "about", data)
+			RenderTemplate(w, "about", HtmlResponse)
 			return
 		}
 	}
 
 	// If there's no valid session or no cookie, display nav bar disconected
-	data := Models.DataForHtml{
+	HtmlResponse := Models.HtmlResponse{
 		Session: Models.Session{},
-		Lambda:  nil,
+		Data:    nil,
 	}
-	RenderTemplate(w, "about", data)
+	RenderTemplate(w, "about", HtmlResponse)
 }
 
 func SigninHandler(w http.ResponseWriter, r *http.Request) {
@@ -104,29 +105,24 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 
 func IndexHandler(w http.ResponseWriter, r *http.Request) {
 	// Catch the cookie sent by login handler
-	c, err := r.Cookie(sessionCookieName)
-	if err == nil {
-		sessionToken := c.Value
-		userSession, exists := IfSessionExist(sessionToken)
-		if exists && !IsExpired(userSession.Expiry) {
-			// Display navbar connected if the session is valid
-			posts := GetPostsWithUserAndCategory()
-			data := Models.DataForHtml{
-				Session: userSession,
-				Lambda:  posts,
-			}
-			RenderTemplate(w, "index", data)
-			return
+	userSession, auth := IsAuthenticated(r)
+	if auth {
+		posts := GetPostsWithUserAndCategory()
+		HtmlResponse := Models.HtmlResponse{
+			Session: userSession,
+			Data:    posts,
 		}
+		RenderTemplate(w, "index", HtmlResponse)
+		return
 	}
 
 	// If there's no valid session or no cookie, display nav bar disconected
 	posts := GetPostsWithUserAndCategory()
-	data := Models.DataForHtml{
+	HtmlResponse := Models.HtmlResponse{
 		Session: Models.Session{},
-		Lambda:  posts,
+		Data:    posts,
 	}
-	RenderTemplate(w, "index", data)
+	RenderTemplate(w, "index", HtmlResponse)
 }
 
 func LogoutHandler(w http.ResponseWriter, r *http.Request) {

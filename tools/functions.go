@@ -3,7 +3,10 @@ package Tools
 import (
 	"database/sql"
 	"log"
+	"net/http"
 	"time"
+
+	Models "forum/models"
 )
 
 func OpenDB() *sql.DB {
@@ -24,4 +27,16 @@ func HandleError(err error, task string) {
 	if err != nil {
 		log.Printf("Error While %s | more=> %v\n", task, err)
 	}
+}
+
+func IsAuthenticated(r *http.Request) (Models.Session, bool) {
+	c, err := r.Cookie(sessionCookieName)
+	if err == nil {
+		sessionToken := c.Value
+		userSession, exists := IfSessionExist(sessionToken)
+		if exists && !IsExpired(userSession.Expiry) {
+			return userSession, true
+		}
+	}
+	return Models.Session{}, false
 }

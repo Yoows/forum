@@ -56,7 +56,7 @@ type Session struct {
 	Expiry   time.Time
 }
 
-type DataForHtml struct {
+type HtmlResponse struct {
 	Session Session
-	Lambda  interface{}
+	Data    interface{}
 }
