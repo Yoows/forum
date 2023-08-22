@@ -23,7 +23,6 @@ var Routes = []Models.Route{
 	{Path: "/", Handler: IndexHandler, Method: "GET"},
 	{Path: "/signin", Handler: SigninHandler, Method: "POST"},
 	{Path: "/signup", Handler: SignupHandler, Method: "POST"},
-	{Path: "/welcome", Handler: WelcomeHandler, Method: "GET"},
 	{Path: "/about", Handler: AboutHandler, Method: "GET"},
 	{Path: "/logout", Handler: LogoutHandler},
 }
@@ -97,47 +96,10 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 			Expires: expiresAt,
 		})
 
-		http.Redirect(w, r, "/welcome", http.StatusSeeOther)
+		http.Redirect(w, r, "/", http.StatusSeeOther)
 	} else {
 		RenderTemplate(w, "signin", nil)
 	}
-}
-
-func WelcomeHandler(w http.ResponseWriter, r *http.Request) {
-	// catch the cookie sent by login handler
-	c, err := r.Cookie(sessionCookieName)
-	if err != nil {
-		if err == http.ErrNoCookie {
-			// If the cookie is not set, return an unauthorized status
-			w.WriteHeader(http.StatusUnauthorized)
-			return
-		}
-		// For any other type of error, return a bad request status
-		w.WriteHeader(http.StatusBadRequest)
-		return
-	}
-
-	sessionToken := c.Value
-	userSession, exists := IfSessionExist(sessionToken)
-	if !exists {
-		http.Error(w, "Unauthorized", http.StatusUnauthorized)
-		return
-	}
-
-	if IsExpired(userSession.Expiry) {
-		DeleteSession(userSession.Token)
-		w.WriteHeader(http.StatusUnauthorized)
-		// TODO redirect to sign in page
-		http.Redirect(w, r, "/", http.StatusSeeOther)
-		return
-	}
-
-	data := Models.DataForHtml{
-		Session: userSession,
-		Lambda:  nil,
-	}
-
-	RenderTemplate(w, "welcome", data)
 }
 
 func IndexHandler(w http.ResponseWriter, r *http.Request) {
