@@ -39,30 +39,26 @@ func RenderTemplate(w http.ResponseWriter, tmpl string, i interface{}) {
 	}
 }
 
-func AboutHandler(w http.ResponseWriter, r *http.Request) {
+func IndexHandler(w http.ResponseWriter, r *http.Request) {
 	// Catch the cookie sent by login handler
-
-	c, err := r.Cookie(sessionCookieName)
-	if err == nil {
-		sessionToken := c.Value
-		userSession, exists := IfSessionExist(sessionToken)
-		if exists && !IsExpired(userSession.Expiry) {
-			// Display navbar connected if the session is valid
-			HtmlResponse := Models.HtmlResponse{
-				Session: userSession,
-				Data:    nil,
-			}
-			RenderTemplate(w, "about", HtmlResponse)
-			return
+	userSession, auth := IsAuthenticated(r)
+	if auth {
+		posts := GetPostsWithUserAndCategory()
+		HtmlResponse := Models.HtmlResponse{
+			Session: userSession,
+			Data:    posts,
 		}
+		RenderTemplate(w, "index", HtmlResponse)
+		return
 	}
 
 	// If there's no valid session or no cookie, display nav bar disconected
+	posts := GetPostsWithUserAndCategory()
 	HtmlResponse := Models.HtmlResponse{
 		Session: Models.Session{},
-		Data:    nil,
+		Data:    posts,
 	}
-	RenderTemplate(w, "about", HtmlResponse)
+	RenderTemplate(w, "index", HtmlResponse)
 }
 
 func SigninHandler(w http.ResponseWriter, r *http.Request) {
@@ -101,28 +97,6 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 	} else {
 		RenderTemplate(w, "signin", nil)
 	}
-}
-
-func IndexHandler(w http.ResponseWriter, r *http.Request) {
-	// Catch the cookie sent by login handler
-	userSession, auth := IsAuthenticated(r)
-	if auth {
-		posts := GetPostsWithUserAndCategory()
-		HtmlResponse := Models.HtmlResponse{
-			Session: userSession,
-			Data:    posts,
-		}
-		RenderTemplate(w, "index", HtmlResponse)
-		return
-	}
-
-	// If there's no valid session or no cookie, display nav bar disconected
-	posts := GetPostsWithUserAndCategory()
-	HtmlResponse := Models.HtmlResponse{
-		Session: Models.Session{},
-		Data:    posts,
-	}
-	RenderTemplate(w, "index", HtmlResponse)
 }
 
 func LogoutHandler(w http.ResponseWriter, r *http.Request) {
@@ -183,4 +157,24 @@ func SignupHandler(w http.ResponseWriter, r *http.Request) {
 		CreateUser(email, string(hashedPassword), username)
 		fmt.Fprintf(w, "<script>alert('Good! Registration succesffully made.')</script>")
 	}
+}
+
+func AboutHandler(w http.ResponseWriter, r *http.Request) {
+	// Catch the cookie sent by login handler
+	userSession, auth := IsAuthenticated(r)
+	if auth {
+		HtmlResponse := Models.HtmlResponse{
+			Session: userSession,
+			Data:    nil,
+		}
+		RenderTemplate(w, "about", HtmlResponse)
+		return
+	}
+
+	// If there's no valid session or no cookie, display nav bar disconected
+	HtmlResponse := Models.HtmlResponse{
+		Session: Models.Session{},
+		Data:    nil,
+	}
+	RenderTemplate(w, "about", HtmlResponse)
 }
