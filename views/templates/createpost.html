@@ -8,40 +8,28 @@
   </head>
   <body>
     <div class="form-container">
-      <form id="post-form" action="/createpost" method="post">
+      <form id="post-form" action="" method="post">
         <label for="title">Post Title</label>
         <input type="text" id="title" name="title" class="form-field" required />
 
         <label for="content">Post Content</label>
         <textarea id="content" name="content" class="form-field form-field-textarea" rows="10" required></textarea>
 
-        <div class="form-checkboxes">
-          <label class="form-checkbox-label">
-            <input type="checkbox" name="category1" value="Category 1" /> Category 1
-          </label>
-          <label class="form-checkbox-label">
-            <input type="checkbox" name="category2" value="Category 2" /> Category 2
-          </label>
+        <div class="selectedcategory">
+          <br />
+          <label for="category-select">Choose a category:</label>
+          <hr />
+          <select name="category-select" id="category-select" multiple>
+            {{range $category := .Data}}
+            <option value="{{$category.ID}}">{{$category.Content}}</option>
+            {{end}}
+          </select>
+
+          <br />
         </div>
+
         <button type="submit" class="form-submit" id="submit-button">Submit</button>
       </form>
     </div>
-
-    <script>
-      const category1Checkbox = document.querySelector('input[name="category1"]');
-      const category2Checkbox = document.querySelector('input[name="category2"]');
-      const submitButton = document.getElementById("submit-button");
-
-      category1Checkbox.addEventListener("change", validateCheckboxes);
-      category2Checkbox.addEventListener("change", validateCheckboxes);
-
-      function validateCheckboxes() {
-        if (category1Checkbox.checked || category2Checkbox.checked) {
-          submitButton.removeAttribute("disabled");
-        } else {
-          submitButton.setAttribute("disabled", "disabled");
-        }
-      }
-    </script>
   </body>
 </html>

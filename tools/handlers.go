@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"html/template"
 	"net/http"
+	"strconv"
 	"time"
 
 	Models "forum/models"
@@ -181,28 +182,37 @@ func AboutHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
-    userSession, auth := IsAuthenticated(r)
-    if auth {
-        HtmlResponse := Models.HtmlResponse{
-            Session: userSession,
-            Data:    nil,
-        }
-		if r.Method == http.MethodPost {
-			content := r.FormValue("content")
-			title := r.FormValue("title")
-			
-				users  := GetUsers()
-				for _, user := range users {
-					if user.Username == userSession.Username{
-						CreatePost(title, content, 3, user.ID)            
-					}
-				}
-				http.Redirect(w, r, "/", http.StatusSeeOther)
+	userSession, auth := IsAuthenticated(r)
+	if auth {
+		categories := GetCategory()
+		HtmlResponse := Models.HtmlResponse{
+			Session: userSession,
+			Data:    categories,
 		}
 
-        RenderTemplate(w, "createpost", HtmlResponse)
-        return
-    }
+		RenderTemplate(w, "createpost", HtmlResponse)
 
-    http.Redirect(w, r, "/", http.StatusUnauthorized)
+		if r.Method == http.MethodPost {
+			users := GetUsers()
+			content := r.FormValue("content")
+			title := r.FormValue("title")
+			categories := r.Form["category-select"]
+
+			for _, user := range users {
+				if user.Username == userSession.Username {
+					for _, ID_Category := range categories {
+						ID, err := strconv.Atoi(ID_Category)
+						// TODO Handle the error
+						_ = err
+						CreatePost(title, content, ID, user.ID)
+					}
+				}
+			}
+
+			RenderTemplate(w, "index", nil)
+			return
+		}
+	} else {
+		http.Redirect(w, r, "/", http.StatusUnauthorized)
+	}
 }

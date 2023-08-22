@@ -1,19 +1,25 @@
 package Tools
 
 import (
-	"database/sql"
 	"log"
 
 	Models "forum/models"
 )
 
-func ReadCategory(rows *sql.Rows) []Models.Category {
+func GetCategory() []Models.Category {
 	var category Models.Category
 	var categories []Models.Category
+	db := OpenDB()
+	defer db.Close()
+	rows, err := db.Query("SELECT * FROM categories")
+	if err != nil {
+		HandleError(err, "Fetching categories database.")
+		return nil
+	}
 	for rows.Next() {
 		err := rows.Scan(&category.ID, &category.Content)
 		if err != nil {
-			HandleError(err, "Scanning tables categories from db")
+			HandleError(err, "Fetching categories database.")
 			return categories
 		}
 		categories = append(categories, category)
