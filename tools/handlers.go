@@ -209,7 +209,7 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 				}
 			}
 
-			RenderTemplate(w, "index", nil)
+			http.Redirect(w, r, "/", http.StatusSeeOther)
 			return
 		}
 	} else {
