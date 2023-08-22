@@ -14,54 +14,12 @@ body {
   opacity: 1;
   background-color: #041421;
   opacity: 1;
-  background-image: linear-gradient(
-      30deg,
-      #0c242e 12%,
-      transparent 12.5%,
-      transparent 87%,
-      #0c242e 87.5%,
-      #0c242e
-    ),
-    linear-gradient(
-      150deg,
-      #0c242e 12%,
-      transparent 12.5%,
-      transparent 87%,
-      #0c242e 87.5%,
-      #0c242e
-    ),
-    linear-gradient(
-      30deg,
-      #0c242e 12%,
-      transparent 12.5%,
-      transparent 87%,
-      #0c242e 87.5%,
-      #0c242e
-    ),
-    linear-gradient(
-      150deg,
-      #0c242e 12%,
-      transparent 12.5%,
-      transparent 87%,
-      #0c242e 87.5%,
-      #0c242e
-    ),
-    linear-gradient(
-      60deg,
-      #0c242e77 25%,
-      transparent 25.5%,
-      transparent 75%,
-      #0c242e77 75%,
-      #0c242e77
-    ),
-    linear-gradient(
-      60deg,
-      #0c242e77 25%,
-      transparent 25.5%,
-      transparent 75%,
-      #0c242e77 75%,
-      #0c242e77
-    );
+  background-image: linear-gradient(30deg, #0c242e 12%, transparent 12.5%, transparent 87%, #0c242e 87.5%, #0c242e),
+    linear-gradient(150deg, #0c242e 12%, transparent 12.5%, transparent 87%, #0c242e 87.5%, #0c242e),
+    linear-gradient(30deg, #0c242e 12%, transparent 12.5%, transparent 87%, #0c242e 87.5%, #0c242e),
+    linear-gradient(150deg, #0c242e 12%, transparent 12.5%, transparent 87%, #0c242e 87.5%, #0c242e),
+    linear-gradient(60deg, #0c242e77 25%, transparent 25.5%, transparent 75%, #0c242e77 75%, #0c242e77),
+    linear-gradient(60deg, #0c242e77 25%, transparent 25.5%, transparent 75%, #0c242e77 75%, #0c242e77);
   background-size: 8px 14px;
   background-position: 0 0, 0 0, 4px 7px, 4px 7px, 0 0, 4px 7px;
   background-position: center;
