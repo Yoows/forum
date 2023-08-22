@@ -25,6 +25,7 @@ var Routes = []Models.Route{
 	{Path: "/signup", Handler: SignupHandler, Method: "POST"},
 	{Path: "/about", Handler: AboutHandler, Method: "GET"},
 	{Path: "/logout", Handler: LogoutHandler},
+	{Path: "/createpost", Handler: CreatePostHandler, Method: "POST"},
 }
 
 // Load HTML templates
@@ -177,4 +178,25 @@ func AboutHandler(w http.ResponseWriter, r *http.Request) {
 		Data:    nil,
 	}
 	RenderTemplate(w, "about", HtmlResponse)
+}
+
+func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
+	// Catch the cookie sent by login handler
+	userSession, auth := IsAuthenticated(r)
+	if auth {
+		HtmlResponse := Models.HtmlResponse{
+			Session: userSession,
+			Data:    nil,
+		}
+		RenderTemplate(w, "createpost", HtmlResponse)
+		return
+	}
+
+	// If there's no valid session or no cookie, display nav bar disconected
+	HtmlResponse := Models.HtmlResponse{
+		Session: Models.Session{},
+		Data:    nil,
+	}
+	_ = HtmlResponse
+	http.Redirect(w, r, "/", http.StatusUnauthorized)
 }
