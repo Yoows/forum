@@ -187,28 +187,22 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
             Session: userSession,
             Data:    nil,
         }
+		if r.Method == http.MethodPost {
+			content := r.FormValue("content")
+			title := r.FormValue("title")
+			
+				users  := GetUsers()
+				for _, user := range users {
+					if user.Username == userSession.Username{
+						CreatePost(title, content, 3, user.ID)            
+					}
+				}
+				http.Redirect(w, r, "/", http.StatusSeeOther)
+		}
+
         RenderTemplate(w, "createpost", HtmlResponse)
         return
     }
 
-    if r.Method == http.MethodPost {
-        content := r.FormValue("content")
-        title := r.FormValue("title")
-        
-        if title != "" && content != "" {
-            users  := GetUsers()
-			
-			for _, user := range users {
-				if user.Username == userSession.Username{
-
-					CreatePost(title, content, 3, user.ID)            
-				}
-			}
-            
-            http.Redirect(w, r, "/", http.StatusSeeOther)
-        }
-    }
-
     http.Redirect(w, r, "/", http.StatusUnauthorized)
 }
-
