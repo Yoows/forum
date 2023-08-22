@@ -14,7 +14,9 @@
     <!-- Body -->
     <div class="header">
       <h2>Forum</h2>
-      <h1>Welcome {{ .Session.Username }}</h1>
+      {{ if .Session.Username }}
+      <h3>Welcome {{ .Session.Username }}</h3>
+      {{end}}
     </div>
     <div class="row">
       <div class="leftcolumn">
