@@ -193,10 +193,5 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// If there's no valid session or no cookie, display nav bar disconected
-	HtmlResponse := Models.HtmlResponse{
-		Session: Models.Session{},
-		Data:    nil,
-	}
-	_ = HtmlResponse
 	http.Redirect(w, r, "/", http.StatusUnauthorized)
 }
