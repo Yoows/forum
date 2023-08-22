@@ -181,17 +181,34 @@ func AboutHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
-	// Catch the cookie sent by login handler
-	userSession, auth := IsAuthenticated(r)
-	if auth {
-		HtmlResponse := Models.HtmlResponse{
-			Session: userSession,
-			Data:    nil,
-		}
-		RenderTemplate(w, "createpost", HtmlResponse)
-		return
-	}
+    userSession, auth := IsAuthenticated(r)
+    if auth {
+        HtmlResponse := Models.HtmlResponse{
+            Session: userSession,
+            Data:    nil,
+        }
+        RenderTemplate(w, "createpost", HtmlResponse)
+        return
+    }
 
-	// If there's no valid session or no cookie, display nav bar disconected
-	http.Redirect(w, r, "/", http.StatusUnauthorized)
+    if r.Method == http.MethodPost {
+        content := r.FormValue("content")
+        title := r.FormValue("title")
+        
+        if title != "" && content != "" {
+            users  := GetUsers()
+			
+			for _, user := range users {
+				if user.Username == userSession.Username{
+
+					CreatePost(title, content, 3, user.ID)            
+				}
+			}
+            
+            http.Redirect(w, r, "/", http.StatusSeeOther)
+        }
+    }
+
+    http.Redirect(w, r, "/", http.StatusUnauthorized)
 }
+

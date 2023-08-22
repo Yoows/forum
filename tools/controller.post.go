@@ -7,22 +7,23 @@ import (
 	Models "forum/models"
 )
 
-func CreatePost(Content string, id_category, id_user int) {
-	db := OpenDB()
-	defer db.Close()
-	stmt, err := db.Prepare("INSERT INTO posts(post_content, id_category, id_user) values(?,?,?)")
-	if err != nil {
-		HandleError(err, "preparing insertion of post")
-		return
-	}
-	res, err := stmt.Exec(Content, id_category, id_user)
-	if err != nil {
-		HandleError(err, "Excecuting insertion of post")
-		return
-	}
-	res.RowsAffected()
-	log.Printf("Content:%s id_category:%d id_user:%d created\n", Content, id_category, id_user)
+func CreatePost(Title, Content string, id_category, id_user int) {
+    db := OpenDB()
+    defer db.Close()
+    stmt, err := db.Prepare("INSERT INTO posts(post_title, post_content, id_category, id_user) VALUES (?, ?, ?, ?)")
+    if err != nil {
+        HandleError(err, "preparing insertion of post")
+        return
+    }
+    res, err := stmt.Exec(Title, Content, id_category, id_user)
+    if err != nil {
+        HandleError(err, "executing insertion of post")
+        return
+    }
+    rowsAffected, _ := res.RowsAffected()
+    log.Printf("%d row(s) affected\n", rowsAffected)
 }
+
 
 func GetPostsWithUserAndCategory() []Models.PostUserCategory {
 	var post Models.PostUserCategory
