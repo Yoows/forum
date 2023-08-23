@@ -25,7 +25,7 @@
           <h2 class="postTitle">{{.Title}} <span class="postCategory">{{.Category}}</span></h2>
           <p class="postContent">{{.Content}}</p>
           <hr />
-          <p>Posted by <span class="poster">{{.Username}}</span></p>
+          <p>Posted by <span class="poster">{{.Username}} {{.Time.Format "02-01-2006 15:04:05" }}</span></p>
         </div>
         {{end}}
       </div>

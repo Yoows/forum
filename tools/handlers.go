@@ -204,15 +204,15 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 						ID, err := strconv.Atoi(ID_Category)
 						// TODO Handle the error
 						_ = err
-						CreatePost(title, content, ID, user.ID)
+						createdAt := time.Now()
+						CreatePost(title, content, ID, user.ID, createdAt)
 					}
 				}
 			}
-
 			http.Redirect(w, r, "/", http.StatusSeeOther)
 			return
 		}
-	} else {
+	} /*else {
 		http.Redirect(w, r, "/", http.StatusUnauthorized)
-	}
+	}*/
 }
