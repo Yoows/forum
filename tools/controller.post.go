@@ -43,15 +43,14 @@ func GetPostsWithUserAndCategory() []Models.PostUserCategory {
 			HandleError(err, "Fetching users database.")
 			return posts
 		}
-		
+
 		// Vérifiez si la valeur n'est pas NULL avant de l'utiliser
 		if timeValue.Valid {
 			post.Time = timeValue.Time
 		} else {
 			// La valeur est NULL, vous pouvez assigner time.Time{} ou une autre valeur par défaut
-			post.Time = time.Time{}
+			post.Time = time.Now()
 		}
-		
 		posts = append(posts, post)
 	}
 	return posts
