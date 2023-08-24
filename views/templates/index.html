@@ -28,7 +28,7 @@
           <br />
           <p>Posted by <span class="poster">{{.Username}} {{.Time.Format "02-01-2006 15:04:05" }}</span></p>
           <br />
-          <p><a href="/createcomment">Comment...</a></p>
+          <p><a href="/createcomment?postid={{.ID}}">Comment...</a></p>
           <br />
           {{range $comment := .Comments}}
           <div class="comment"><p>{{$comment}}</p></div>

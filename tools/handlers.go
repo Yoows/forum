@@ -252,11 +252,17 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 
 	if r.Method == http.MethodPost {
 		users := GetUsers()
+
 		content := r.FormValue("content")
+		post_ID := r.URL.Query().Get("postid")
+		postID, err := strconv.Atoi(post_ID)
+		if err != nil {
+			http.Redirect(w, r, "/", http.StatusBadRequest)
+		}
 
 		for _, user := range users {
 			if user.Username == userSession.Username {
-				CreateComment(content, 200, 10)
+				CreateComment(postID, user.ID, content)
 			}
 		}
 
@@ -269,5 +275,5 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 		Data:    nil,
 	}
 
-	RenderTemplate(w, "createComment", HtmlResponse)
+	RenderTemplate(w, "createcomment", HtmlResponse)
 }

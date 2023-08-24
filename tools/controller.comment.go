@@ -2,7 +2,6 @@ package Tools
 
 import (
 	"database/sql"
-	"log"
 
 	Models "forum/models"
 )
@@ -21,21 +20,19 @@ func ReadComment(rows *sql.Rows) []Models.Comment {
 	return comments
 }
 
-func CreateComment(comment_content string, id_comment, id_post int) {
+func CreateComment(id_post, id_user int, comment_content string) {
 	db := OpenDB()
-	stmt, err := db.Prepare("INSERT INTO comments(id_comment, comment_content, id_post) values(?,?,?)")
+	defer db.Close()
+	stmt, err := db.Prepare("INSERT INTO comments(id_post, id_user, comment_content) values(?,?,?)")
 	if err != nil {
-		HandleError(err, "preparing insertion of post")
+		HandleError(err, "preparing insertion of comment")
 		return
 	}
-	res, err := stmt.Exec(id_comment, comment_content, id_post)
+	_, err = stmt.Exec(id_post, id_user, comment_content)
 	if err != nil {
-		HandleError(err, "Excecuting insertion of post")
+		HandleError(err, "Excecuting insertion of comment")
 		return
 	}
-	res.RowsAffected()
-	log.Printf("Comment_content:%s id_comment:%d id_upost:%d created\n", comment_content, id_comment, id_post)
-	db.Close()
 }
 
 func GetComments() []Models.Comment {
