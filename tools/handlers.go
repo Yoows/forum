@@ -181,38 +181,51 @@ func AboutHandler(w http.ResponseWriter, r *http.Request) {
 	RenderTemplate(w, "about", HtmlResponse)
 }
 
+func createPostDetails(content, title string, categories []string, userID int) error {
+	for _, ID_Category := range categories {
+		ID, err := strconv.Atoi(ID_Category)
+		if err != nil {
+			return err
+		}
+		createdAt := time.Now()
+		CreatePost(title, content, ID, userID, createdAt)
+	}
+	return nil
+}
+
 func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	userSession, auth := IsAuthenticated(r)
-	if auth {
-		categories := GetCategory()
-		HtmlResponse := Models.HtmlResponse{
-			Session: userSession,
-			Data:    categories,
-		}
 
-		RenderTemplate(w, "createpost", HtmlResponse)
+	if !auth {
+		http.Redirect(w, r, "/", http.StatusUnauthorized)
+		return
+	}
 
-		if r.Method == http.MethodPost {
-			users := GetUsers()
-			content := r.FormValue("content")
-			title := r.FormValue("title")
-			categories := r.Form["category-select"]
+	if r.Method == http.MethodPost {
+		users := GetUsers()
+		content := r.FormValue("content")
+		title := r.FormValue("title")
+		categories := r.Form["category-select"]
 
-			for _, user := range users {
-				if user.Username == userSession.Username {
-					for _, ID_Category := range categories {
-						ID, err := strconv.Atoi(ID_Category)
-						// TODO Handle the error
-						_ = err
-						createdAt := time.Now()
-						CreatePost(title, content, ID, user.ID, createdAt)
-					}
+		for _, user := range users {
+			if user.Username == userSession.Username {
+				err := createPostDetails(content, title, categories, user.ID)
+				if err != nil {
+					http.Error(w, "Error while creating the post", http.StatusInternalServerError)
+					return
 				}
 			}
-			http.Redirect(w, r, "/", http.StatusSeeOther)
-			return
 		}
-	} /*else {
-		http.Redirect(w, r, "/", http.StatusUnauthorized)
-	}*/
+
+		http.Redirect(w, r, "/", http.StatusSeeOther)
+		return
+	}
+
+	categories := GetCategory()
+	HtmlResponse := Models.HtmlResponse{
+		Session: userSession,
+		Data:    categories,
+	}
+
+	RenderTemplate(w, "createpost", HtmlResponse)
 }
