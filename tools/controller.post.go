@@ -1,7 +1,6 @@
 package Tools
 
 import (
-	"database/sql"
 	"time"
 
 	Models "forum/models"
@@ -58,16 +57,9 @@ func GetPostAndStuff() ([]Models.PostAndStuff, error) {
 	var posts []Models.PostAndStuff
 	for rows.Next() {
 		var post Models.PostAndStuff
-		var timeValue sql.NullTime
-		err := rows.Scan(&post.ID, &post.Title, &post.Content, &post.Username, &post.User_Email, &post.Uuid_Categories, &timeValue)
+		err := rows.Scan(&post.ID, &post.Title, &post.Content, &post.Username, &post.User_Email, &post.Uuid_Categories, &post.Time)
 		if err != nil {
 			return nil, err
-		}
-
-		if timeValue.Valid {
-			post.Time = timeValue.Time
-		} else {
-			post.Time = time.Now()
 		}
 
 		post.Comments = commentsMap[post.ID]
