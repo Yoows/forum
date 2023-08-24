@@ -30,14 +30,15 @@ type Post struct {
 	ID_User     int
 }
 
-type PostUserCategory struct {
+type PostAndStuff struct {
+	ID         int
 	Title      string
 	Content    string
 	Username   string
 	User_Email string
 	Category   string
 	Time       time.Time
-	Comments   string
+	Comments   []string
 }
 
 type Category struct {

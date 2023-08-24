@@ -25,9 +25,14 @@
           <h2 class="postTitle">{{.Title}} <span class="postCategory">{{.Category}}</span></h2>
           <p class="postContent">{{.Content}}</p>
           <hr />
+          <br />
           <p>Posted by <span class="poster">{{.Username}} {{.Time.Format "02-01-2006 15:04:05" }}</span></p>
+          <br />
           <p><a href="/createcomment">Comment...</a></p>
-          <div class="comment"> <p>{{.Comments}}</p></div>
+          <br />
+          {{range $comment := .Comments}}
+          <div class="comment"><p>{{$comment}}</p></div>
+          {{end}}
         </div>
         {{end}}
       </div>
