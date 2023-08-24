@@ -31,14 +31,15 @@ type Post struct {
 }
 
 type PostAndStuff struct {
-	ID         int
-	Title      string
-	Content    string
-	Username   string
-	User_Email string
-	Category   string
-	Time       time.Time
-	Comments   []string
+	ID              int
+	Title           string
+	Content         string
+	Username        string
+	User_Email      string
+	Uuid_Categories string
+	Time            time.Time
+	Comments        []string
+	Categories      []string
 }
 
 type Category struct {

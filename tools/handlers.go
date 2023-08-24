@@ -46,7 +46,7 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 	// Catch the cookie sent by login handler
 	userSession, auth := IsAuthenticated(r)
 	if auth {
-		data := GetPostAndStuff()
+		data, _ := GetPostAndStuff()
 		HtmlResponse := Models.HtmlResponse{
 			Session: userSession,
 			Data:    data,
@@ -56,7 +56,7 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// If there's no valid session or no cookie, display nav bar disconected
-	data := GetPostAndStuff()
+	data, _ := GetPostAndStuff()
 	HtmlResponse := Models.HtmlResponse{
 		Session: Models.Session{},
 		Data:    data,
@@ -182,16 +182,19 @@ func AboutHandler(w http.ResponseWriter, r *http.Request) {
 	RenderTemplate(w, "about", HtmlResponse)
 }
 
-func createPostDetails(content, title string, categories []string, userID int) error {
-	for _, ID_Category := range categories {
-		ID, err := strconv.Atoi(ID_Category)
-		if err != nil {
-			return err
-		}
-		createdAt := time.Now()
-		CreatePost(title, content, ID, userID, createdAt)
+func CreatePostCategory(uuid string, id_category int) {
+	db := OpenDB()
+	defer db.Close()
+	stmt, err := db.Prepare("INSERT INTO post_categories(uuid_post_categories, id_category) values(?,?)")
+	if err != nil {
+		HandleError(err, "preparing insertion of post_categories")
+		return
 	}
-	return nil
+	_, err = stmt.Exec(uuid, id_category)
+	if err != nil {
+		HandleError(err, "Excecuting insertion of post_categories")
+		return
+	}
 }
 
 func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
@@ -210,11 +213,19 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 
 		for _, user := range users {
 			if user.Username == userSession.Username {
-				err := createPostDetails(content, title, categories, user.ID)
-				if err != nil {
-					http.Error(w, "Error while creating the post", http.StatusInternalServerError)
-					return
+
+				uuid_categories := uuid.Must(uuid.NewV4()).String()
+
+				for _, ID_Category := range categories {
+					ID, err := strconv.Atoi(ID_Category)
+					if err != nil {
+						http.Redirect(w, r, "/", http.StatusBadRequest)
+					}
+					CreatePostCategory(uuid_categories, ID)
 				}
+
+				createdAt := time.Now()
+				CreatePost(title, content, uuid_categories, user.ID, createdAt)
 			}
 		}
 
