@@ -37,6 +37,7 @@ type PostUserCategory struct {
 	User_Email string
 	Category   string
 	Time       time.Time
+	Comments   string
 }
 
 type Category struct {

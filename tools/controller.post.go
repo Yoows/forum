@@ -2,6 +2,7 @@ package Tools
 
 import (
 	"database/sql"
+	"fmt"
 	"log"
 	"time"
 
@@ -26,19 +27,38 @@ func CreatePost(Title, Content string, id_category, id_user int, time time.Time)
 }
 
 func GetPostsWithUserAndCategory() []Models.PostUserCategory {
+	fmt.Println("lolo")
 	var post Models.PostUserCategory
 	var posts []Models.PostUserCategory
 	db := OpenDB()
 	defer db.Close()
-	rows, err := db.Query(`SELECT post_title, post_content, username, email, content , time
-		FROM posts NATURAL JOIN users NATURAL JOIN categories ORDER BY time DESC`)
+	rows, err := db.Query(`
+	SELECT 
+    posts.post_title, 
+    posts.post_content, 
+    users.username, 
+    users.email, 
+    categories.content, 
+    posts.time, 
+    comments.comment_content
+FROM 
+    posts
+INNER JOIN 
+    users ON posts.id_user = users.id_user
+INNER JOIN 
+    categories ON posts.id_category = categories.id_category
+INNER JOIN 
+    comments ON posts.id_post = comments.id_post
+ORDER BY 
+    posts.time DESC;
+`)
 	if err != nil {
 		HandleError(err, "Fetching posts database.")
 		return nil
 	}
 	for rows.Next() {
 		var timeValue sql.NullTime // Utilisez sql.NullTime pour gérer les valeurs NULL
-		err := rows.Scan(&post.Title, &post.Content, &post.Username, &post.User_Email, &post.Category, &timeValue)
+		err := rows.Scan(&post.Title, &post.Content, &post.Username, &post.User_Email, &post.Category, &timeValue, &post.Comments)
 		if err != nil {
 			HandleError(err, "Fetching users database.")
 			return posts
@@ -51,6 +71,7 @@ func GetPostsWithUserAndCategory() []Models.PostUserCategory {
 			// La valeur est NULL, vous pouvez assigner time.Time{} ou une autre valeur par défaut
 			post.Time = time.Now()
 		}
+		fmt.Println("lolo")
 		posts = append(posts, post)
 	}
 	return posts

@@ -26,6 +26,8 @@
           <p class="postContent">{{.Content}}</p>
           <hr />
           <p>Posted by <span class="poster">{{.Username}} {{.Time.Format "02-01-2006 15:04:05" }}</span></p>
+          <p><a href="/createcomment">Comment...</a></p>
+          <div class="comment"> <p>{{.Comments}}</p></div>
         </div>
         {{end}}
       </div>

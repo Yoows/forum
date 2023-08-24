@@ -27,6 +27,7 @@ var Routes = []Models.Route{
 	{Path: "/about", Handler: AboutHandler, Method: "GET"},
 	{Path: "/logout", Handler: LogoutHandler},
 	{Path: "/createpost", Handler: CreatePostHandler, Method: "POST"},
+	{Path: "/createcomment", Handler: CreateCommentHandler, Method: "POST"},
 }
 
 // Load HTML templates
@@ -228,4 +229,34 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	RenderTemplate(w, "createpost", HtmlResponse)
+}
+
+func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
+	userSession, auth := IsAuthenticated(r)
+
+	if !auth {
+		http.Redirect(w, r, "/", http.StatusUnauthorized)
+		return
+	}
+
+	if r.Method == http.MethodPost {
+		users := GetUsers()
+		content := r.FormValue("content")
+
+		for _, user := range users {
+			if user.Username == userSession.Username {
+				CreateComment(content, 200, 10)
+			}
+		}
+
+		http.Redirect(w, r, "/", http.StatusSeeOther)
+		return
+	}
+
+	HtmlResponse := Models.HtmlResponse{
+		Session: userSession,
+		Data:    nil,
+	}
+
+	RenderTemplate(w, "createComment", HtmlResponse)
 }

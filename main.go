@@ -10,6 +10,7 @@ import (
 )
 
 func main() {
+	Tools.GetPostsWithUserAndCategory()
 	for _, route := range Tools.Routes {
 		http.HandleFunc(route.Path, route.Handler)
 	}
