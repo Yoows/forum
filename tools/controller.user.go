@@ -19,7 +19,7 @@ func GetUsers() []Models.User {
 		return nil
 	}
 	for rows.Next() {
-		err := rows.Scan(&user.ID, &user.Email, &user.Password, &user.Username)
+		err := rows.Scan(&user.ID, &user.Email, &user.Password, &user.Username, &user.Image)
 		if err != nil {
 			HandleError(err, "Fetching users database.")
 			return users
@@ -44,15 +44,15 @@ func IfUserExist(username, email string) (Models.User, bool) {
 	return Models.User{}, false
 }
 
-func CreateUser(email, password, username string) {
+func CreateUser(email, password, username string, image interface{}) {
 	db := OpenDB()
 
-	stmt, err := db.Prepare("INSERT INTO users(email, password, username) values(?,?,?)")
+	stmt, err := db.Prepare("INSERT INTO users(email, password, username,image) values(?,?,?,?)")
 	if err != nil {
 		HandleError(err, "preparing insertion of user")
 		return
 	}
-	res, err := stmt.Exec(email, password, username)
+	res, err := stmt.Exec(email, password, username, image)
 	if err != nil {
 		HandleError(err, "Excecuting insertion of user")
 		return

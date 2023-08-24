@@ -21,6 +21,7 @@ type User struct {
 	Email    string
 	Password string
 	Username string
+	Image    interface{}
 }
 
 type Post struct {

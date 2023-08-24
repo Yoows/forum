@@ -1,11 +1,17 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>User Data Display</title>
 </head>
 <body>
-    
+    <h1>User Data</h1>
+    <ul>
+        {{range .}}
+        <li>
+            <strong>Username:</strong> {{.Username}}<br>
+            <img src="data:image/jpeg;base64,{{.ImageData}}" alt="User Image" style="max-width: 300px;">
+        </li>
+        {{end}}
+    </ul>
 </body>
 </html>

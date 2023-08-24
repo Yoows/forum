@@ -3,6 +3,7 @@ package Tools
 import (
 	"fmt"
 	"html/template"
+	"io/ioutil"
 	"net/http"
 	"strconv"
 	"time"
@@ -138,6 +139,12 @@ func SignupHandler(w http.ResponseWriter, r *http.Request) {
 		email := r.FormValue("email")
 		password := r.FormValue("password")
 		confPassword := r.FormValue("cpassword")
+		imagePath := "basic_image.png"
+		imageData, err := ioutil.ReadFile(imagePath)
+		if err != nil {
+			HandleError(err, "importing basic image")
+			return
+		}
 
 		if password != confPassword {
 			fmt.Fprintf(w, "<script>alert('Woops! Password is different.')</script>")
@@ -156,7 +163,7 @@ func SignupHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		CreateUser(email, string(hashedPassword), username)
+		CreateUser(email, string(hashedPassword), username, imageData)
 		fmt.Fprintf(w, "<script>alert('Good! Registration succesffully made.')</script>")
 	}
 }
