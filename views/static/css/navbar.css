@@ -1,27 +1,130 @@
-ul {
-  list-style-type: none;
+* {
   margin: 0;
   padding: 0;
-  overflow: hidden;
-  background-color: #0c242e;
 }
 
-li {
+.navbar {
+  width: 100%;
+  height: 90px;
+  margin: auto;
+  background-color: rgb(187, 186, 186);
+  position: fixed;
+  top: 0;
+}
+
+.icon {
+  width: 180px;
   float: left;
+  height: 75px;
 }
 
-li a {
-  display: block;
-  color: white;
-  text-align: center;
-  padding: 14px 16px;
+.logo {
+  font-size: 25px;
+  font-family: Arial;
+  font-weight: 800;
+  padding-left: 25px;
+  float: left;
+  padding-top: 30px;
+}
+
+.forum-logo {
+  color: #04aa6d;
+}
+
+.menu {
+  width: 400px;
+  float: left;
+  height: 75px;
+}
+
+ul {
+  float: left;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+ul li {
+  list-style: none;
+  margin-top: 35px;
+  margin-left: 30px;
+  font-size: 25px;
+}
+
+ul li a {
   text-decoration: none;
+  color: black;
+  font-family: Arial;
+  font-size: 25px;
+  font-weight: 600;
+  transition: 0.4s ease-in-out;
 }
 
-li a:hover:not(.active) {
-  background-color: #111;
+ul li a:hover {
+  color: #04aa6d;
+}
+
+.search {
+  width: 600px;
+  float: left;
+  margin-left: 50px;
+}
+
+.srch {
+  font-family: 'Times New Roman';
+  width: 500px;
+  height: 55px;
+  background: transparent;
+  border: 1px solid #04aa6d;
+  margin: 20px 0;
+  color: black;
+  border-right: none;
+  font-size: 20px;
+  float: left;
+  padding: 15px;
+  border-bottom-left-radius: 5px;
+  border-top-left-radius: 5px;
+}
+
+.btn {
+  width: 100px;
+  height: 55px;
+  background: #04aa6d;
+  border: 2px solid #04aa6d;
+  margin-top: 20px;
+  color: black;
+  font-size: 27px;
+  font-family: 'Times New Roman';
+  font-weight: bold;
+  border-top-right-radius: 5px;
+  border-bottom-right-radius: 5px;
+}
+
+.btn:focus {
+  outline: none;
+}
+
+.srch:focus {
+  outline: none;
+}
+
+.logout {
+  width: 200px;
+  height: 55px;
+  background: #04aa6d;
+  float: right;
+  margin-right: 30px;
+  margin-top: 20px;
+  border-radius: 5px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .active {
-  background-color: #387c83;
+  color: black;
+  font-size: 27px;
+  font-family: 'Times New Roman';
+  font-weight: bold;
+  text-decoration: none;
 }

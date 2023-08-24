@@ -4,7 +4,6 @@
 
 body {
   font-family: Arial;
-  padding: 20px;
   background: #f1f1f1;
 }
 
@@ -17,6 +16,7 @@ body {
 
 /* Header/Blog Title */
 .header {
+  margin-top: 100px;
   padding: 15px;
   font-size: 30px;
   text-align: center;
