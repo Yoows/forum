@@ -139,7 +139,7 @@ func SignupHandler(w http.ResponseWriter, r *http.Request) {
 		email := r.FormValue("email")
 		password := r.FormValue("password")
 		confPassword := r.FormValue("cpassword")
-		imagePath := "basic_image.png"
+		imagePath := "views/images/basic_image.png"
 		imageData, err := ioutil.ReadFile(imagePath)
 		if err != nil {
 			HandleError(err, "importing basic image")
