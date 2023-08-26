@@ -23,53 +23,60 @@ func CreatePost(Title, Content, uuid string, id_user int, time time.Time) {
 }
 
 func GetPostAndStuff() ([]Models.PostAndStuff, error) {
-	db := OpenDB()
-	defer db.Close()
+    db := OpenDB()
+    defer db.Close()
 
-	rows, err := db.Query(`
-	SELECT p.id_post, p.post_title, p.post_content, u.username, u.email, p.uuid_post_categories, p.time
-	FROM posts p
-	INNER JOIN users u ON p.id_user = u.id_user
-	ORDER BY p.time DESC
-	`)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
+    rows, err := db.Query(`
+    SELECT p.id_post, p.post_title, p.post_content, u.username, u.email, p.uuid_post_categories, p.time
+    FROM posts p
+    INNER JOIN users u ON p.id_user = u.id_user
+    ORDER BY p.time DESC
+    `)
+    if err != nil {
+        return nil, err
+    }
+    defer rows.Close()
 
-	rowsComment, err := db.Query(`SELECT id_post, comment_content, username FROM comments NATURAL JOIN users`)
-	if err != nil {
-		return nil, err
-	}
-	defer rowsComment.Close()
-	var comments []Models.PostComments
-	var comment Models.PostComments
-	for rowsComment.Next() {
+    rowsComment, err := db.Query(`SELECT id_post, comment_content, username FROM comments NATURAL JOIN users`)
+    if err != nil {
+        return nil, err
+    }
+    defer rowsComment.Close()
 
-		err := rowsComment.Scan(&comment.ID_Post, &comment.Content, &comment.Username)
-		if err != nil {
-			return nil, err
-		}
-		comments = append(comments, comment)
-	}
+    var comments []Models.PostComments
+    for rowsComment.Next() {
+        var comment Models.PostComments
+        err := rowsComment.Scan(&comment.ID_Post, &comment.Content, &comment.Username)
+        if err != nil {
+            return nil, err
+        }
+        comments = append(comments, comment)
+    }
 
-	var posts []Models.PostAndStuff
-	for rows.Next() {
-		var post Models.PostAndStuff
-		err := rows.Scan(&post.ID, &post.Title, &post.Content, &post.Username, &post.User_Email, &post.Uuid_Categories, &post.Time)
-		if err != nil {
-			return nil, err
-		}
+    var posts []Models.PostAndStuff
+    for rows.Next() {
+        var post Models.PostAndStuff
+        err := rows.Scan(&post.ID, &post.Title, &post.Content, &post.Username, &post.User_Email, &post.Uuid_Categories, &post.Time)
+        if err != nil {
+            return nil, err
+        }
 
-		post.Comments = comments
-		categories := GetCategoriesPost(post.Uuid_Categories)
-		post.Categories = categories
+        post.Comments = []Models.PostComments{} // Initialize comments for this post 
+        categories := GetCategoriesPost(post.Uuid_Categories)
+        post.Categories = categories
 
-		posts = append(posts, post)
-	}
+        for _, comment := range comments {
+            if comment.ID_Post == post.ID {
+                post.Comments = append(post.Comments, comment)
+            }
+        }
 
-	return posts, nil
+        posts = append(posts, post)
+    }
+
+    return posts, nil
 }
+
 
 func GetCategoriesPost(uuid string) []string {
 	db := OpenDB()
