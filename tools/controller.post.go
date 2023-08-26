@@ -37,21 +37,20 @@ func GetPostAndStuff() ([]Models.PostAndStuff, error) {
 	}
 	defer rows.Close()
 
-	commentsMap := make(map[int][]string)
-	rowsComment, err := db.Query(`SELECT id_post, comment_content FROM comments`)
+	rowsComment, err := db.Query(`SELECT id_post, comment_content, username FROM comments NATURAL JOIN users`)
 	if err != nil {
 		return nil, err
 	}
 	defer rowsComment.Close()
-
+	var comments []Models.PostComments
+	var comment Models.PostComments
 	for rowsComment.Next() {
-		var idPost int
-		var commentContent string
-		err := rowsComment.Scan(&idPost, &commentContent)
+
+		err := rowsComment.Scan(&comment.ID_Post, &comment.Content, &comment.Username)
 		if err != nil {
 			return nil, err
 		}
-		commentsMap[idPost] = append(commentsMap[idPost], commentContent)
+		comments = append(comments, comment)
 	}
 
 	var posts []Models.PostAndStuff
@@ -62,8 +61,7 @@ func GetPostAndStuff() ([]Models.PostAndStuff, error) {
 			return nil, err
 		}
 
-		post.Comments = commentsMap[post.ID]
-
+		post.Comments = comments
 		categories := GetCategoriesPost(post.Uuid_Categories)
 		post.Categories = categories
 

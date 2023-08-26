@@ -38,8 +38,8 @@ type PostAndStuff struct {
 	User_Email      string
 	Uuid_Categories string
 	Time            time.Time
-	Comments        []string
 	Categories      []string
+	Comments        []PostComments
 }
 
 type Category struct {
@@ -51,6 +51,11 @@ type Comment struct {
 	ID      int
 	ID_Post int
 	Content string
+}
+type PostComments struct {
+	ID_Post  int
+	Content  string
+	Username string
 }
 
 // each session contains the username of the user and the time at which it expires

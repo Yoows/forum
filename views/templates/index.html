@@ -31,7 +31,7 @@
           <p><a href="/createcomment?postid={{.ID}}">Comment...</a></p>
           <br />
           {{range $comment := .Comments}}
-          <div class="comment"><p>{{$comment}}</p></div>
+          <div class="comment"><p>{{$comment.Content}}, {{$comment.Username}}</p></div>
           {{end}}
         </div>
         {{end}}
