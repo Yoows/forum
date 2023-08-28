@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"html/template"
 	"io/ioutil"
+	"log"
 	"net/http"
 	"strconv"
 	"time"
@@ -28,6 +29,7 @@ var Routes = []Models.Route{
 	{Path: "/about", Handler: AboutHandler, Method: "GET"},
 	{Path: "/logout", Handler: LogoutHandler},
 	{Path: "/createpost", Handler: CreatePostHandler, Method: "POST"},
+	{Path: "/profile", Handler: ProfileHadler, Method: "GET"},
 }
 
 // Load HTML templates
@@ -166,6 +168,17 @@ func SignupHandler(w http.ResponseWriter, r *http.Request) {
 		CreateUser(email, string(hashedPassword), username, imageData)
 		fmt.Fprintf(w, "<script>alert('Good! Registration succesffully made.')</script>")
 	}
+}
+
+func ProfileHadler(w http.ResponseWriter, r *http.Request) {
+	userSession, auth := IsAuthenticated(r)
+	if auth {
+
+		fmt.Println(userSession)
+	} else {
+		log.Println("else")
+	}
+	RenderTemplate(w, "profile", nil)
 }
 
 func AboutHandler(w http.ResponseWriter, r *http.Request) {
