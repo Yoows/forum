@@ -43,3 +43,4 @@ func CreateCategory(Content string) {
 	log.Printf("category:%s created\n", Content)
 	db.Close()
 }
+

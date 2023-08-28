@@ -28,6 +28,7 @@ var Routes = []Models.Route{
 	{Path: "/logout", Handler: LogoutHandler},
 	{Path: "/createpost", Handler: CreatePostHandler, Method: "POST"},
 	{Path: "/createcomment", Handler: CreateCommentHandler, Method: "POST"},
+	{Path: "/category", Handler: CategoryHandler, Method: "POST"},
 }
 
 // Load HTML templates
@@ -52,6 +53,13 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 			Data:    data,
 		}
 		RenderTemplate(w, "index", HtmlResponse)
+
+		data2 := GetCategory()
+		HtmlResponse2 := Models.HtmlResponse{
+			Session: userSession,
+			Data:    data2,
+		}
+		RenderTemplate(w, "navbar_connected", HtmlResponse2)
 		return
 	}
 
@@ -246,7 +254,8 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 	userSession, auth := IsAuthenticated(r)
 
 	if !auth {
-		http.Redirect(w, r, "/", http.StatusUnauthorized)
+		fmt.Fprintf(w, "<script>alert('Woops! To be allowed to comment or like you have to log in.')</script>")
+		http.Redirect(w, r, "/", http.StatusSeeOther)
 		return
 	}
 
@@ -277,3 +286,44 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 
 	RenderTemplate(w, "createcomment", HtmlResponse)
 }
+
+func CategoryHandler(w http.ResponseWriter, r *http.Request) {
+    userSession, auth := IsAuthenticated(r)
+    var posts []Models.PostAndStuff
+
+    if auth {
+        categoryIDStr := r.URL.Query().Get("categoryID")
+        categoryID, err := strconv.Atoi(categoryIDStr)
+        if err != nil {
+            http.Error(w, "Invalid category ID", http.StatusBadRequest)
+            return
+        }
+
+
+		uuids, err := GetUUIDsByCategoryID(categoryID)
+		if err != nil {
+            http.Error(w, "Error fetching category UUID", http.StatusInternalServerError)
+            return
+        }
+
+        posts, err = GetPostsByUUIDs(uuids)
+        if err != nil {
+            http.Error(w, "Error fetching posts", http.StatusInternalServerError)
+            return
+        }
+
+        HtmlResponse := Models.HtmlResponse{
+            Session: userSession,
+            Data:    posts,
+        }
+        RenderTemplate(w, "category_page", HtmlResponse)
+    } else {
+        data, _ := GetPostAndStuff()
+        HtmlResponse := Models.HtmlResponse{
+            Session: Models.Session{},
+            Data:    data,
+        }
+        RenderTemplate(w, "category_page", HtmlResponse)
+    }
+}
+
