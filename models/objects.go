@@ -66,6 +66,7 @@ type Session struct {
 }
 
 type HtmlResponse struct {
-	Session Session
-	Data    interface{}
+	Session    Session
+	Data       interface{}
+	Categories []Category
 }

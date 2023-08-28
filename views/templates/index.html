@@ -4,22 +4,19 @@
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="/css/index.css?v=4.0" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <link rel="stylesheet" href="/css/index.css" />
     <title>Forum</title>
   </head>
-  <body>
-    <!-- Ajoute la section nav bar -->
-    {{if .Session.Token}} {{template "navbar_connected.html"}} {{else}} {{template "navbar_disconnected.html"}} {{end}}
 
-    <!-- Body -->
-    <div class="header">
-      <h2>Forum</h2>
-      {{ if .Session.Username }}
-      <h3>Welcome {{ .Session.Username }}</h3>
+  <body>
+    <div class="nav">
+      {{if .Session.Token}} {{template "navbar_connected.html"}} {{else}} {{template "navbar_disconnected.html"}}
       {{end}}
     </div>
-    <div class="row">
-      <div class="leftcolumn">
+
+    <div class="container">
+      <div class="posts">
         {{range .Data}}
         <div class="card">
           <h2 class="postTitle">{{.Title}} <span class="postCategory">{{.Categories}}</span></h2>
@@ -28,26 +25,29 @@
           <br />
           <p>Posted by <span class="poster">{{.Username}} {{.Time.Format "02-01-2006 15:04:05" }}</span></p>
           <br />
-          <p><a href="/createcomment?postid={{.ID}}">Comment...</a></p>
+          <p><a href="/createcomment">Comment...</a></p>
           <br />
           {{range $comment := .Comments}}
           <div class="comment">
-            <p>
-              <span class="commentUsername"><b>{{$comment.Username}}</b> </span>: {{$comment.Content}}
-            </p>
+            <p><b>{{$comment.Username}}: </b>{{$comment.Content}}</p>
           </div>
           {{end}}
         </div>
         {{end}}
       </div>
+
       <div class="rightcolumn">
-        <div class="card">
-          <h3>Popular Post</h3>
-          <div class="fakeimg">Image</div>
+        <div>
+          <a class="create" href="/createpost">Create Post</a>
+        </div>
+        <div class="card2">
+          <h3>Top Users</h3>
+          <div class="username">
+            <img class="person-image" src="assets/img.jpg" alt="Image" />
+            <h3 class="person-name">Yoows</h3>
+            <span class="likes">11.5k</span>
+          </div>
           <br />
-          <div class="fakeimg">Image</div>
-          <br />
-          <div class="fakeimg">Image</div>
         </div>
       </div>
     </div>

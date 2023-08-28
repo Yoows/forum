@@ -6,7 +6,7 @@ import (
 	Models "forum/models"
 )
 
-func GetCategory() []Models.Category {
+func GetCategories() []Models.Category {
 	var category Models.Category
 	var categories []Models.Category
 	db := OpenDB()
@@ -43,4 +43,3 @@ func CreateCategory(Content string) {
 	log.Printf("category:%s created\n", Content)
 	db.Close()
 }
-

@@ -46,18 +46,21 @@ func RenderTemplate(w http.ResponseWriter, tmpl string, i interface{}) {
 func IndexHandler(w http.ResponseWriter, r *http.Request) {
 	// Catch the cookie sent by login handler
 	userSession, auth := IsAuthenticated(r)
+	categories := GetCategories()
 	if auth {
 		data, _ := GetPostAndStuff()
 		HtmlResponse := Models.HtmlResponse{
-			Session: userSession,
-			Data:    data,
+			Session:    userSession,
+			Data:       data,
+			Categories: categories,
 		}
 		RenderTemplate(w, "index", HtmlResponse)
 
-		data2 := GetCategory()
+		data2 := GetCategories()
 		HtmlResponse2 := Models.HtmlResponse{
-			Session: userSession,
-			Data:    data2,
+			Session:    userSession,
+			Data:       data2,
+			Categories: categories,
 		}
 		RenderTemplate(w, "navbar_connected", HtmlResponse2)
 		return
@@ -66,8 +69,9 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 	// If there's no valid session or no cookie, display nav bar disconected
 	data, _ := GetPostAndStuff()
 	HtmlResponse := Models.HtmlResponse{
-		Session: Models.Session{},
-		Data:    data,
+		Session:    Models.Session{},
+		Data:       data,
+		Categories: categories,
 	}
 	RenderTemplate(w, "index", HtmlResponse)
 }
@@ -241,7 +245,7 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	categories := GetCategory()
+	categories := GetCategories()
 	HtmlResponse := Models.HtmlResponse{
 		Session: userSession,
 		Data:    categories,
@@ -288,42 +292,40 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func CategoryHandler(w http.ResponseWriter, r *http.Request) {
-    userSession, auth := IsAuthenticated(r)
-    var posts []Models.PostAndStuff
+	userSession, auth := IsAuthenticated(r)
+	var posts []Models.PostAndStuff
 
-    if auth {
-        categoryIDStr := r.URL.Query().Get("categoryID")
-        categoryID, err := strconv.Atoi(categoryIDStr)
-        if err != nil {
-            http.Error(w, "Invalid category ID", http.StatusBadRequest)
-            return
-        }
-
+	if auth {
+		categoryIDStr := r.URL.Query().Get("categoryID")
+		categoryID, err := strconv.Atoi(categoryIDStr)
+		if err != nil {
+			http.Error(w, "Invalid category ID", http.StatusBadRequest)
+			return
+		}
 
 		uuids, err := GetUUIDsByCategoryID(categoryID)
 		if err != nil {
-            http.Error(w, "Error fetching category UUID", http.StatusInternalServerError)
-            return
-        }
+			http.Error(w, "Error fetching category UUID", http.StatusInternalServerError)
+			return
+		}
 
-        posts, err = GetPostsByUUIDs(uuids)
-        if err != nil {
-            http.Error(w, "Error fetching posts", http.StatusInternalServerError)
-            return
-        }
+		posts, err = GetPostsByUUIDs(uuids)
+		if err != nil {
+			http.Error(w, "Error fetching posts", http.StatusInternalServerError)
+			return
+		}
 
-        HtmlResponse := Models.HtmlResponse{
-            Session: userSession,
-            Data:    posts,
-        }
-        RenderTemplate(w, "category_page", HtmlResponse)
-    } else {
-        data, _ := GetPostAndStuff()
-        HtmlResponse := Models.HtmlResponse{
-            Session: Models.Session{},
-            Data:    data,
-        }
-        RenderTemplate(w, "category_page", HtmlResponse)
-    }
+		HtmlResponse := Models.HtmlResponse{
+			Session: userSession,
+			Data:    posts,
+		}
+		RenderTemplate(w, "category_page", HtmlResponse)
+	} else {
+		data, _ := GetPostAndStuff()
+		HtmlResponse := Models.HtmlResponse{
+			Session: Models.Session{},
+			Data:    data,
+		}
+		RenderTemplate(w, "category_page", HtmlResponse)
+	}
 }
-
