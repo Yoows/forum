@@ -306,43 +306,33 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func CategoryHandler(w http.ResponseWriter, r *http.Request) {
-	userSession, auth := IsAuthenticated(r)
+	userSession, _ := IsAuthenticated(r)
 	var posts []Models.PostAndStuff
 
-	if auth {
-		categoryIDStr := r.URL.Query().Get("categoryID")
-		categoryID, err := strconv.Atoi(categoryIDStr)
-		if err != nil {
-			http.Error(w, "Invalid category ID", http.StatusBadRequest)
-			return
-		}
-
-		uuids, err := GetUUIDsByCategoryID(categoryID)
-		if err != nil {
-			http.Error(w, "Error fetching category UUID", http.StatusInternalServerError)
-			return
-		}
-
-		posts, err = GetPostsByUUIDs(uuids)
-		if err != nil {
-			http.Error(w, "Error fetching posts", http.StatusInternalServerError)
-			return
-		}
-
-		HtmlResponse := Models.HtmlResponse{
-			Session: userSession,
-			Data:    posts,
-		}
-		RenderTemplate(w, "category_page", HtmlResponse)
-	} else {
-		data, totalPages, _ := GetPostAndStuff(1)
-		HtmlResponse := Models.HtmlResponse{
-			Session:    Models.Session{},
-			Data:       data,
-			TotalPages: totalPages,
-		}
-		RenderTemplate(w, "category_page", HtmlResponse)
+	categoryIDStr := r.URL.Query().Get("categoryID")
+	categoryID, err := strconv.Atoi(categoryIDStr)
+	if err != nil {
+		http.Error(w, "Invalid category ID", http.StatusBadRequest)
+		return
 	}
+
+	uuids, err := GetUUIDsByCategoryID(categoryID)
+	if err != nil {
+		http.Error(w, "Error fetching category UUID", http.StatusInternalServerError)
+		return
+	}
+
+	posts, err = GetPostsByUUIDs(uuids)
+	if err != nil {
+		http.Error(w, "Error fetching posts", http.StatusInternalServerError)
+		return
+	}
+
+	HtmlResponse := Models.HtmlResponse{
+		Session: userSession,
+		Data:    posts,
+	}
+	RenderTemplate(w, "category_page", HtmlResponse)
 }
 
 func LikePostHandler(w http.ResponseWriter, r *http.Request) {
