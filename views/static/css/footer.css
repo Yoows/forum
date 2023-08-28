@@ -1,3 +1,7 @@
+* {
+  color: #000;
+}
+
 .pagination,
 .pagination li a {
   display: flex;

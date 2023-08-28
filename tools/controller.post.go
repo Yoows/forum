@@ -23,21 +23,22 @@ func CreatePost(Title, Content, uuid string, id_user int, time time.Time) {
 	_, _ = res.RowsAffected()
 }
 
-func GetPostAndStuff(pageNum int) ([]Models.PostAndStuff, error) {
+func GetPostAndStuff(pageNum int) (postandstuff []Models.PostAndStuff, pages []int, err error) {
 	db := OpenDB()
 	defer db.Close()
 
 	var totalPosts int
-	err := db.QueryRow("SELECT COUNT(*) FROM posts").Scan(&totalPosts)
+	err = db.QueryRow("SELECT COUNT(*) FROM posts").Scan(&totalPosts)
 	if err != nil {
-		return nil, err
+		return nil, pages, err
 	}
 
-	Paginations := 5
-	postsPerPage := int(math.Ceil(float64(totalPosts) / float64(Paginations)))
+	perPage := 2
+	totalPages := int(math.Ceil(float64(totalPosts) / float64(perPage)))
+	pages = make([]int, totalPages)
 
-	// Calculer l'offset pour la requête SQL
-	offset := (pageNum - 1) * postsPerPage
+	// Calculer l'offset pour la requête SQL-
+	offset := (pageNum - 1) * perPage
 
 	rows, err := db.Query(`
     SELECT p.id_post, p.post_title, p.post_content, u.username, u.email, p.uuid_post_categories, p.time
@@ -45,15 +46,15 @@ func GetPostAndStuff(pageNum int) ([]Models.PostAndStuff, error) {
     INNER JOIN users u ON p.id_user = u.id_user
     ORDER BY p.time DESC
     LIMIT ? OFFSET ?
-    `, postsPerPage, offset)
+    `, perPage, offset)
 	if err != nil {
-		return nil, err
+		return nil, pages, err
 	}
 	defer rows.Close()
 
 	rowsComment, err := db.Query(`SELECT id_post, comment_content, username FROM comments NATURAL JOIN users`)
 	if err != nil {
-		return nil, err
+		return nil, pages, err
 	}
 	defer rowsComment.Close()
 
@@ -62,7 +63,7 @@ func GetPostAndStuff(pageNum int) ([]Models.PostAndStuff, error) {
 		var comment Models.PostComments
 		err := rowsComment.Scan(&comment.ID_Post, &comment.Content, &comment.Username)
 		if err != nil {
-			return nil, err
+			return nil, pages, err
 		}
 		comments = append(comments, comment)
 	}
@@ -72,7 +73,7 @@ func GetPostAndStuff(pageNum int) ([]Models.PostAndStuff, error) {
 		var post Models.PostAndStuff
 		err := rows.Scan(&post.ID, &post.Title, &post.Content, &post.Username, &post.User_Email, &post.Uuid_Categories, &post.Time)
 		if err != nil {
-			return nil, err
+			return nil, pages, err
 		}
 
 		post.Comments = []Models.PostComments{} // Initialize comments for this post
@@ -88,7 +89,7 @@ func GetPostAndStuff(pageNum int) ([]Models.PostAndStuff, error) {
 		posts = append(posts, post)
 	}
 
-	return posts, nil
+	return posts, pages, nil
 }
 
 func GetCategoriesPost(uuid string) []string {
