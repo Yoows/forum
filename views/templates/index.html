@@ -24,6 +24,10 @@
           <hr />
           <br />
           <p>Posted by <span class="poster">{{.Username}} {{.Time.Format "02-01-2006 15:04:05" }}</span></p>
+          <p>
+            <a href="/like?postid={{.ID}}">like</a> {{.Likes}}
+            <a href="/dislike?postid={{.ID}}">dislike</a>{{.Dislikes}}
+          </p>
           <br />
           <p><a href="/createcomment">Comment...</a></p>
           <br />

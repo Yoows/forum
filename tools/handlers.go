@@ -29,6 +29,8 @@ var Routes = []Models.Route{
 	{Path: "/createpost", Handler: CreatePostHandler, Method: "POST"},
 	{Path: "/createcomment", Handler: CreateCommentHandler, Method: "POST"},
 	{Path: "/category", Handler: CategoryHandler, Method: "POST"},
+	{Path: "/like", Handler: LikePostHandler, Method: "POST"},
+	{Path: "/dislike", Handler: DislikePostHandler, Method: "POST"},
 }
 
 // Load HTML templates
@@ -328,4 +330,48 @@ func CategoryHandler(w http.ResponseWriter, r *http.Request) {
 		}
 		RenderTemplate(w, "category_page", HtmlResponse)
 	}
+}
+
+func LikePostHandler(w http.ResponseWriter, r *http.Request) {
+	userSession, authSession := IsAuthenticated(r)
+	if !authSession {
+		fmt.Fprintf(w, "<script>Oops ! You must be logged in first !</script>")
+		return
+	}
+
+	post_id := r.URL.Query().Get("postid")
+	postID, err := strconv.Atoi(post_id)
+	if err != nil {
+		http.Error(w, "/", http.StatusBadRequest)
+	}
+	userID := GetIDUserFromSession(userSession)
+
+	if UserHasAlreadyLiked(postID, userID) {
+		RemoveLike(postID, userID)
+	} else {
+		LikePost(postID, userID)
+	}
+	http.Redirect(w, r, "/", http.StatusSeeOther)
+}
+
+func DislikePostHandler(w http.ResponseWriter, r *http.Request) {
+	userSession, authSession := IsAuthenticated(r)
+	if !authSession {
+		fmt.Fprintf(w, "<script>Oops ! You must be logged in first !</script>")
+		return
+	}
+
+	post_id := r.URL.Query().Get("postid")
+	postID, err := strconv.Atoi(post_id)
+	if err != nil {
+		http.Error(w, "/", http.StatusBadRequest)
+	}
+	userID := GetIDUserFromSession(userSession)
+
+	if UserHasAlreadyDisliked(postID, userID) {
+		RemoveDislike(postID, userID)
+	} else {
+		DislikePost(postID, userID)
+	}
+	http.Redirect(w, r, "/", http.StatusSeeOther)
 }

@@ -107,3 +107,14 @@ func UpdateSession(token string, newExpiry time.Time) {
 	}
 	res.RowsAffected()
 }
+
+func GetIDUserFromSession(session Models.Session) int {
+	users := GetUsers()
+
+	for _, user := range users {
+		if user.Username == session.Username {
+			return user.ID
+		}
+	}
+	return 0
+}

@@ -2,55 +2,103 @@ package Tools
 
 import (
 	"database/sql"
-	"net/http"
 )
 
-func InsertUserLikesPost(user_id, post_id int) {
+// POUR DISLIKE GIVE TRUE AT ISLIKE PARAM
+func LikePost(postID, userID int) {
 	db := OpenDB()
 	defer db.Close()
-	stmt, err := db.Prepare("INSERT INTO user_likes_post(user_id, post_id) VALUES (?, ?)")
-	if err != nil {
-		HandleError(err, "preparing insertion of likes on a post")
-		return
+	// Faire des vérifications avant d'insert on peut faire un update
+	if !UserHasAlreadyLiked(postID, userID) {
+		_, err := db.Exec("INSERT INTO post_likes (id_post, id_user, like_type) VALUES (?, ?, ?)",
+			postID, userID, 1)
+		if err != nil {
+			HandleError(err, "Insert post like")
+			return
+		}
 	}
-	res, err := stmt.Exec(user_id, post_id)
-	if err != nil {
-		HandleError(err, "executing insertion of likes on a post")
-		return
-	}
-	_, _ = res.RowsAffected()
 }
 
-func UserAlreadyLikedPost(user_id, post_id int) bool {
+func DislikePost(postID, userID int) {
 	db := OpenDB()
 	defer db.Close()
-	// Check if the user has already liked the post
-	var exists int
-	err := db.QueryRow("SELECT COUNT(*) FROM user_likes_post WHERE user_id = ? AND post_id = ?", user_id, post_id).Scan(&exists)
-	if err != nil {
-		HandleError(err, "Checking if the user has already liked the post")
+	// Faire des vérifications avant d'insert on peut faire un update
+	if !UserHasAlreadyDisliked(postID, userID) {
+		_, err := db.Exec("INSERT INTO post_likes (id_post, id_user, like_type) VALUES (?, ?, ?)",
+			postID, userID, -1)
+		if err != nil {
+			HandleError(err, "Insert post like")
+			return
+		}
 	}
-	if exists > 0 {
-		return true
-	}
-
-	return false
 }
 
-func PostLike(db *sql.DB, w http.ResponseWriter, postID int) {
-	// Mise à jour du compteur de "likes" dans la base de données
-	_, err := db.Exec("UPDATE posts SET likes = likes + 1 WHERE id_post = ?", postID)
+// Retirer son like laisser en neutre
+func RemoveLike(postID, userID int) {
+	db := OpenDB()
+	defer db.Close()
+
+	_, err := db.Exec("DELETE FROM post_likes WHERE id_post = ? AND id_user = ? AND like_type = 1", postID, userID)
 	if err != nil {
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		HandleError(err, "Deleting from post_likes")
 		return
 	}
 }
 
-func PostUnLike(db *sql.DB, w http.ResponseWriter, postID int) {
-	// Mise à jour du compteur de "likes" dans la base de données
-	_, err := db.Exec("UPDATE posts SET likes = likes - 1 WHERE id_post = ?", postID)
+func RemoveDislike(postID, userID int) {
+	db := OpenDB()
+	defer db.Close()
+
+	_, err := db.Exec("DELETE FROM post_likes WHERE id_post = ? AND id_user = ? AND like_type = -1", postID, userID)
 	if err != nil {
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		HandleError(err, "Deleting from post_likes")
 		return
 	}
+}
+
+// Vérifie si l'utilisateur a déjà aimé un post
+func UserHasAlreadyLiked(postID, userID int) bool {
+	db := OpenDB()
+	defer db.Close()
+	var exists bool
+	err := db.QueryRow("SELECT 1 FROM post_likes WHERE id_post = ? AND id_user = ? AND like_type = 1",
+		postID, userID).Scan(&exists)
+	if err != nil && err != sql.ErrNoRows {
+		HandleError(err, "UserHasAlreadyLiked")
+	}
+	return exists
+}
+
+// Vérifie si l'utilisateur a déjà disliké un post
+func UserHasAlreadyDisliked(postID, userID int) bool {
+	db := OpenDB()
+	defer db.Close()
+	var exists bool
+	err := db.QueryRow("SELECT 1 FROM post_likes WHERE id_post = ? AND id_user = ? AND like_type = -1",
+		postID, userID).Scan(&exists)
+	if err != nil && err != sql.ErrNoRows {
+		HandleError(err, "UserHasAlreadyLiked")
+	}
+	return exists
+}
+
+func GetLikeFromPost(postID int) int {
+	var Likes int
+	db := OpenDB()
+	defer db.Close()
+	err := db.QueryRow("SELECT COUNT(*) FROM post_likes WHERE id_post = ? AND like_type = 1 ", postID).Scan(&Likes)
+	if err != nil {
+		HandleError(err, "GetLikeFromPost")
+	}
+	return Likes
+}
+func GetDislikesFromPost(postID int) int {
+	var Likes int
+	db := OpenDB()
+	defer db.Close()
+	err := db.QueryRow("SELECT COUNT(*) FROM post_likes WHERE id_post = ? AND like_type = -1 ", postID).Scan(&Likes)
+	if err != nil {
+		HandleError(err, "GetLikeFromPost")
+	}
+	return Likes
 }

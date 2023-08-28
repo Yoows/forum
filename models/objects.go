@@ -40,6 +40,8 @@ type PostAndStuff struct {
 	Time            time.Time
 	Categories      []string
 	Comments        []PostComments
+	Likes           int
+	Dislikes        int
 }
 
 type Category struct {

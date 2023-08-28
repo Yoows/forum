@@ -63,7 +63,8 @@ func GetPostAndStuff() ([]Models.PostAndStuff, error) {
 		post.Comments = []Models.PostComments{} // Initialize comments for this post
 		categories := GetCategoriesPost(post.Uuid_Categories)
 		post.Categories = categories
-
+		post.Likes = GetLikeFromPost(post.ID)
+		post.Dislikes = GetDislikesFromPost(post.ID)
 		for _, comment := range comments {
 			if comment.ID_Post == post.ID {
 				post.Comments = append(post.Comments, comment)
@@ -141,124 +142,122 @@ func GetCategoriesPostById(id int) []string {
 
 func GetCategoryUUID(id int) (string, error) {
 	db := OpenDB()
-    defer db.Close()
+	defer db.Close()
 
-    var uuid string
+	var uuid string
 
-    err := db.QueryRow("SELECT uuid_post_categories FROM post_categories WHERE id_category = ?", id).
-        Scan(&uuid)
-    if err != nil {
-        return "", err
-    }
+	err := db.QueryRow("SELECT uuid_post_categories FROM post_categories WHERE id_category = ?", id).
+		Scan(&uuid)
+	if err != nil {
+		return "", err
+	}
 
-    return uuid, nil
+	return uuid, nil
 }
 
 func GetPostsByUUIDs(uuids []string) ([]Models.PostAndStuff, error) {
-    db := OpenDB()
-    defer db.Close()
+	db := OpenDB()
+	defer db.Close()
 
-    var posts []Models.PostAndStuff
+	var posts []Models.PostAndStuff
 
-    for _, uuid := range uuids {
-        rows, err := db.Query(`
+	for _, uuid := range uuids {
+		rows, err := db.Query(`
             SELECT p.id_post, p.post_title, p.post_content, u.username, u.email, p.uuid_post_categories, p.time
             FROM posts p
             INNER JOIN users u ON p.id_user = u.id_user
             WHERE p.uuid_post_categories = ?
             ORDER BY p.time DESC
         `, uuid)
-        if err != nil {
-            return nil, err
-        }
-        defer rows.Close()
+		if err != nil {
+			return nil, err
+		}
+		defer rows.Close()
 
-        rowsComment, err := db.Query(`SELECT id_post, comment_content, username FROM comments NATURAL JOIN users`)
-        if err != nil {
-            return nil, err
-        }
-        defer rowsComment.Close()
+		rowsComment, err := db.Query(`SELECT id_post, comment_content, username FROM comments NATURAL JOIN users`)
+		if err != nil {
+			return nil, err
+		}
+		defer rowsComment.Close()
 
-        var comments []Models.PostComments
-        for rowsComment.Next() {
-            var comment Models.PostComments
-            err := rowsComment.Scan(&comment.ID_Post, &comment.Content, &comment.Username)
-            if err != nil {
-                return nil, err
-            }
-            comments = append(comments, comment)
-        }
+		var comments []Models.PostComments
+		for rowsComment.Next() {
+			var comment Models.PostComments
+			err := rowsComment.Scan(&comment.ID_Post, &comment.Content, &comment.Username)
+			if err != nil {
+				return nil, err
+			}
+			comments = append(comments, comment)
+		}
 
-        for rows.Next() {
-            var post Models.PostAndStuff
-            err := rows.Scan(&post.ID, &post.Title, &post.Content, &post.Username, &post.User_Email, &post.Uuid_Categories, &post.Time)
-            if err != nil {
-                return nil, err
-            }
+		for rows.Next() {
+			var post Models.PostAndStuff
+			err := rows.Scan(&post.ID, &post.Title, &post.Content, &post.Username, &post.User_Email, &post.Uuid_Categories, &post.Time)
+			if err != nil {
+				return nil, err
+			}
 
-            post.Comments = []Models.PostComments{} // Initialize comments for this post
-            categories := GetCategoriesPost(post.Uuid_Categories)
-            post.Categories = categories
+			post.Comments = []Models.PostComments{} // Initialize comments for this post
+			categories := GetCategoriesPost(post.Uuid_Categories)
+			post.Categories = categories
 
-            for _, comment := range comments {
-                if comment.ID_Post == post.ID {
-                    post.Comments = append(post.Comments, comment)
-                }
-            }
-            posts = append(posts, post)
-        }
-    }
+			for _, comment := range comments {
+				if comment.ID_Post == post.ID {
+					post.Comments = append(post.Comments, comment)
+				}
+			}
+			posts = append(posts, post)
+		}
+	}
 
-    return posts, nil
+	return posts, nil
 }
 
-
 func GetCategoryIDsByUUID(uuid string) ([]int, error) {
-    db := OpenDB()
-    defer db.Close()
+	db := OpenDB()
+	defer db.Close()
 
-    var categoryIDs []int
+	var categoryIDs []int
 
-    rows, err := db.Query("SELECT id_category FROM post_categories WHERE uuid_post_categories = ?", uuid)
-    if err != nil {
-        return nil, err
-    }
-    defer rows.Close()
+	rows, err := db.Query("SELECT id_category FROM post_categories WHERE uuid_post_categories = ?", uuid)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
 
-    for rows.Next() {
-        var categoryID int
-        if err := rows.Scan(&categoryID); err != nil {
-            return nil, err
-        }
-        categoryIDs = append(categoryIDs, categoryID)
-    }
+	for rows.Next() {
+		var categoryID int
+		if err := rows.Scan(&categoryID); err != nil {
+			return nil, err
+		}
+		categoryIDs = append(categoryIDs, categoryID)
+	}
 
-    if err := rows.Err(); err != nil {
-        return nil, err
-    }
-    return categoryIDs, nil
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return categoryIDs, nil
 }
 
 func GetUUIDsByCategoryID(categoryID int) ([]string, error) {
-    db := OpenDB()
-    defer db.Close()
+	db := OpenDB()
+	defer db.Close()
 
-    var uuids []string
+	var uuids []string
 
-    rows, err := db.Query("SELECT uuid_post_categories FROM post_categories WHERE id_category = ?", categoryID)
-    if err != nil {
-        return nil, err
-    }
-    defer rows.Close()
+	rows, err := db.Query("SELECT uuid_post_categories FROM post_categories WHERE id_category = ?", categoryID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
 
-    for rows.Next() {
-        var uuid string
-        if err := rows.Scan(&uuid); err != nil {
-            return nil, err
-        }
-        uuids = append(uuids, uuid)
-    }
+	for rows.Next() {
+		var uuid string
+		if err := rows.Scan(&uuid); err != nil {
+			return nil, err
+		}
+		uuids = append(uuids, uuid)
+	}
 
-    return uuids, nil
+	return uuids, nil
 }
-
