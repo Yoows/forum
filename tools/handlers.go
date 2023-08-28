@@ -49,7 +49,20 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 	// Catch the cookie sent by login handler
 	userSession, auth := IsAuthenticated(r)
 	categories := GetCategories()
-	data, _ := GetPostAndStuff()
+
+	pageParam := r.URL.Query().Get("page")
+
+	pageNum, err := strconv.Atoi(pageParam)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	data, err := GetPostAndStuff(pageNum)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
 
 	var sessionModel Models.Session
 	if auth {
@@ -210,7 +223,7 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	userSession, auth := IsAuthenticated(r)
 
 	if !auth {
-		http.Redirect(w, r, "/", http.StatusUnauthorized)
+		http.Redirect(w, r, "/?page=1", http.StatusUnauthorized)
 		return
 	}
 
@@ -228,7 +241,7 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 				for _, ID_Category := range categories {
 					ID, err := strconv.Atoi(ID_Category)
 					if err != nil {
-						http.Redirect(w, r, "/", http.StatusBadRequest)
+						http.Redirect(w, r, "/?page=1", http.StatusBadRequest)
 					}
 					CreatePostCategory(uuid_categories, ID)
 				}
@@ -238,7 +251,7 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 
-		http.Redirect(w, r, "/", http.StatusSeeOther)
+		http.Redirect(w, r, "/?page=1", http.StatusSeeOther)
 		return
 	}
 
@@ -256,7 +269,7 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 
 	if !auth {
 		fmt.Fprintf(w, "<script>alert('Woops! To be allowed to comment or like you have to log in.')</script>")
-		http.Redirect(w, r, "/", http.StatusSeeOther)
+		http.Redirect(w, r, "/?page=1", http.StatusSeeOther)
 		return
 	}
 
@@ -267,7 +280,7 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 		post_ID := r.URL.Query().Get("postid")
 		postID, err := strconv.Atoi(post_ID)
 		if err != nil {
-			http.Redirect(w, r, "/", http.StatusBadRequest)
+			http.Redirect(w, r, "/?page=1", http.StatusBadRequest)
 		}
 
 		for _, user := range users {
@@ -318,7 +331,7 @@ func CategoryHandler(w http.ResponseWriter, r *http.Request) {
 		}
 		RenderTemplate(w, "category_page", HtmlResponse)
 	} else {
-		data, _ := GetPostAndStuff()
+		data, _ := GetPostAndStuff(2)
 		HtmlResponse := Models.HtmlResponse{
 			Session: Models.Session{},
 			Data:    data,

@@ -1,8 +1,10 @@
 package Tools
 
 import (
-	Models "forum/models"
+	"math"
 	"time"
+
+	Models "forum/models"
 )
 
 func CreatePost(Title, Content, uuid string, id_user int, time time.Time) {
@@ -21,16 +23,29 @@ func CreatePost(Title, Content, uuid string, id_user int, time time.Time) {
 	_, _ = res.RowsAffected()
 }
 
-func GetPostAndStuff() ([]Models.PostAndStuff, error) {
+func GetPostAndStuff(pageNum int) ([]Models.PostAndStuff, error) {
 	db := OpenDB()
 	defer db.Close()
+
+	var totalPosts int
+	err := db.QueryRow("SELECT COUNT(*) FROM posts").Scan(&totalPosts)
+	if err != nil {
+		return nil, err
+	}
+
+	Paginations := 5
+	postsPerPage := int(math.Ceil(float64(totalPosts) / float64(Paginations)))
+
+	// Calculer l'offset pour la requête SQL
+	offset := (pageNum - 1) * postsPerPage
 
 	rows, err := db.Query(`
     SELECT p.id_post, p.post_title, p.post_content, u.username, u.email, p.uuid_post_categories, p.time
     FROM posts p
     INNER JOIN users u ON p.id_user = u.id_user
     ORDER BY p.time DESC
-    `)
+    LIMIT ? OFFSET ?
+    `, postsPerPage, offset)
 	if err != nil {
 		return nil, err
 	}
