@@ -351,6 +351,10 @@ func LikePostHandler(w http.ResponseWriter, r *http.Request) {
 	} else {
 		LikePost(postID, userID)
 	}
+	if UserHasAlreadyDisliked(postID, userID) {
+		RemoveDislike(postID, userID)
+		LikePost(postID, userID)
+	}
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
@@ -371,6 +375,10 @@ func DislikePostHandler(w http.ResponseWriter, r *http.Request) {
 	if UserHasAlreadyDisliked(postID, userID) {
 		RemoveDislike(postID, userID)
 	} else {
+		DislikePost(postID, userID)
+	}
+	if UserHasAlreadyLiked(postID, userID) {
+		RemoveLike(postID, userID)
 		DislikePost(postID, userID)
 	}
 	http.Redirect(w, r, "/", http.StatusSeeOther)
