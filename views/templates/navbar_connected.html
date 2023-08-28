@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <link rel="stylesheet" href="/css/navbar.css" />
+    <link rel="stylesheet" href="/css/new.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
 
   </head>
@@ -17,9 +17,7 @@
       </ul>
       <div class="user-actions">
         <span class="user-status"><i class="fas fa-circle"></i></span>
-        {{ if .Session.Username }}
-        <a href="#"><i class="fas fa-user"></i> {{.Session.Username}}</a>
-        {{end}}
+        <a href="#"><i class="fas fa-user"></i> Username</a>
         <span class="divider">/</span>
         <a href="/logout"><i class="fas fa-sign-out-alt"></i> Log Out</a>
       </div>

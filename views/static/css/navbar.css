@@ -158,3 +158,35 @@ ul li a:hover {
 .dropdown:hover .dropdown-content {
   display: block;
 }
+
+/* ... Vos autres styles ... */
+
+.user-actions {
+  display: flex;
+  align-items: center;
+}
+
+.user-status {
+  margin-right: 6px;
+  color: #00b894; /* Vert */
+}
+
+.user-actions a {
+  text-decoration: none;
+  color: #0074D9; /* Bleu */
+  font-weight: 500;
+  transition: color 0.3s;
+  display: flex;
+  align-items: center;
+}
+
+.user-actions i {
+  margin-right: 6px;
+}
+
+.divider {
+  margin: 0 10px;
+  color: #ccc;
+}
+
+/* ... Autres styles ... */
