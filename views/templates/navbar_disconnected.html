@@ -1,14 +1,27 @@
 <!DOCTYPE html>
-<html>
-  <head>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/css/navbar.css" />
-  </head>
-  <body>
-    <ul>
-      <li><a href="/">Home</a></li>
-      <li><a href="#news">News</a></li>
-      <li><a href="#contact">TODO Search bar</a></li>
-      <li style="float: right"><a class="active" href="/signin">Sign in / Sign up</a></li>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+</head>
+<body>
+  <nav>
+    <div class="logo">
+      <span class="logo-number">01</span>
+      <span class="logo-text">FORUM</span>
+    </div>
+    <ul class="menuItems">
+      <li><a href='#' data-item='Home'>Home</a></li>
+      <li><a href='#' data-item='About'>About</a></li>
     </ul>
-  </body>
+    <div class="sign-in">
+      <a href="/signin"><i class="fas fa-sign-in-alt"></i> Sign In</a>
+      <span class="divider">/</span>
+      <a href="/signup"><i class="fas fa-user-plus"></i> Sign Up</a>
+    </div>
+    
+  </nav>
+</body>
 </html>
