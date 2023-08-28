@@ -49,33 +49,28 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 	// Catch the cookie sent by login handler
 	userSession, auth := IsAuthenticated(r)
 	categories := GetCategories()
-	if auth {
-		data, _ := GetPostAndStuff()
-		HtmlResponse := Models.HtmlResponse{
-			Session:    userSession,
-			Data:       data,
-			Categories: categories,
-		}
-		RenderTemplate(w, "index", HtmlResponse)
+	data, _ := GetPostAndStuff()
 
-		data2 := GetCategories()
-		HtmlResponse2 := Models.HtmlResponse{
-			Session:    userSession,
-			Data:       data2,
-			Categories: categories,
-		}
-		RenderTemplate(w, "navbar_connected", HtmlResponse2)
-		return
+	var sessionModel Models.Session
+	if auth {
+		sessionModel = userSession
+	} else {
+		sessionModel = Models.Session{}
 	}
 
-	// If there's no valid session or no cookie, display nav bar disconected
-	data, _ := GetPostAndStuff()
-	HtmlResponse := Models.HtmlResponse{
-		Session:    Models.Session{},
+	htmlResponse := Models.HtmlResponse{
+		Session:    sessionModel,
 		Data:       data,
 		Categories: categories,
 	}
-	RenderTemplate(w, "index", HtmlResponse)
+
+	RenderTemplate(w, "index", htmlResponse)
+
+	if auth {
+		htmlResponse.Session = userSession
+		htmlResponse.Data = GetCategories()
+		RenderTemplate(w, "navbar_connected", htmlResponse)
+	}
 }
 
 func SigninHandler(w http.ResponseWriter, r *http.Request) {
