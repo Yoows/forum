@@ -4,7 +4,6 @@ import (
 	"database/sql"
 )
 
-// POUR DISLIKE GIVE TRUE AT ISLIKE PARAM
 func LikePost(postID, userID int) {
 	db := OpenDB()
 	defer db.Close()

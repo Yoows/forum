@@ -17,7 +17,7 @@ const Port = ":8080"
 
 const (
 	sessionCookieName = "session_forum_token"
-	sessionDuration   = 900 * time.Second // 15 minutes
+	sessionDuration   = 3600 * time.Second // 60 minutes
 )
 
 var Routes = []Models.Route{
@@ -32,7 +32,6 @@ var Routes = []Models.Route{
 	{Path: "/like", Handler: LikePostHandler, Method: "POST"},
 	{Path: "/dislike", Handler: DislikePostHandler, Method: "POST"},
 	{Path: "/myposts", Handler: FilterPostsHandler, Method: "POST"},
-
 }
 
 // Load HTML templates
@@ -356,6 +355,7 @@ func LikePostHandler(w http.ResponseWriter, r *http.Request) {
 	if UserHasAlreadyDisliked(postID, userID) {
 		RemoveDislike(postID, userID)
 		LikePost(postID, userID)
+
 	}
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
@@ -386,7 +386,7 @@ func DislikePostHandler(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
-func FilterPostsHandler(w http.ResponseWriter, r *http.Request){
+func FilterPostsHandler(w http.ResponseWriter, r *http.Request) {
 	userSession, _ := IsAuthenticated(r)
 	var posts []Models.PostAndStuff
 
