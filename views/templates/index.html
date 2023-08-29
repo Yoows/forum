@@ -13,7 +13,7 @@
 
   <body>
     <div class="nav">
-      {{if .Session.Token}} {{template "navbar_connected.html"}} {{else}} {{template "navbar_disconnected.html"}}
+      {{if .Session.Token}} {{template "navbar_connected.html" .}} {{else}} {{template "navbar_disconnected.html" .}}
       {{end}}
     </div>
 

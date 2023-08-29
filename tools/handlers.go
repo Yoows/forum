@@ -323,17 +323,18 @@ func CategoryHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	posts, err = GetPostsByUUIDs(uuids)
+	posts, pages, err := GetPostsByUUIDs(1, uuids)
 	if err != nil {
 		http.Error(w, "Error fetching posts", http.StatusInternalServerError)
 		return
 	}
 
 	HtmlResponse := Models.HtmlResponse{
-		Session: userSession,
-		Data:    posts,
+		Session:    userSession,
+		Data:       posts,
+		TotalPages: pages,
 	}
-	RenderTemplate(w, "category_page", HtmlResponse)
+	RenderTemplate(w, "index", HtmlResponse)
 }
 
 func LikePostHandler(w http.ResponseWriter, r *http.Request) {

@@ -13,7 +13,8 @@
 
   <body>
     <!-- Add navbar -->
-    {{if .Session.Token}} {{template "navbar_connected.html"}} {{else}} {{template "navbar_disconnected.html"}} {{end}}
+    {{if .Session.Token}} {{template "navbar_connected.html" .}} {{else}} {{template "navbar_disconnected.html" .}}
+    {{end}}
 
     <div class="container">
       <div class="left">

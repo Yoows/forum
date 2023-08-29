@@ -92,6 +92,7 @@ func GetLikeFromPost(postID int) int {
 	}
 	return Likes
 }
+
 func GetDislikesFromPost(postID int) int {
 	var Likes int
 	db := OpenDB()
