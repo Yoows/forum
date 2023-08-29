@@ -204,3 +204,7 @@ make the three columns stack on top of each other instead of next to each other 
     margin: 0 auto;
   }
 }
+
+.like{
+  margin-top: 20px;
+}
