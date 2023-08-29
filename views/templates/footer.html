@@ -1,36 +1,21 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
   <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="/css/footer.css" />
+    <link rel="stylesheet" href="/css/pagination.css" />
+    <!-- Assurez-vous d'inclure le lien vers votre fichier CSS modifié -->
   </head>
   <body>
-    <!-- Go ahead and squeeze me! -->
-
-    <div class="wrapper">
-      <ul class="pagination" role="menubar" aria-label="Pagination">
-        <li>
-          <a href=""><span>First</span></a>
-        </li>
-        <li>
-          <a href=""><span>Previous</span></a>
-        </li>
+    <div class="pagination-container">
+      <!-- Ajoutez la classe de conteneur -->
+      <div class="pagination">
+        <!-- Votre pagination reste ici -->
+        <a href="#">&laquo;</a>
         {{range $index := .TotalPages}}
-        <li><a href="/?page={{$index}}">{{$index}}</a></li>
+        <a href="/?page={{$index}}" class="active">{{$index}}</a>
         {{end}}
-        <li>
-          <a href=""><span>Next</span></a>
-        </li>
-        <li>
-          <a href=""><span>Last</span></a>
-        </li>
-      </ul>
+        <a href="#">&raquo;</a>
+      </div>
     </div>
-
-    <!-- Stuff that Makes Awesome Stuff Awesomer -->
-    <link href="https://fonts.googleapis.com/css?family=Roboto:400,300" rel="stylesheet" type="text/css" />
-    <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css" />
   </body>
 </html>
