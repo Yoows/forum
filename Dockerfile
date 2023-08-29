@@ -7,8 +7,9 @@ COPY . /app
 
 RUN go build -o serveur .
 
-RUN apk update && apk add bash && apk add tree \
+RUN apk update && apk add bash && apk add tree && apk add apt\
 	rm -rf /var/cache/apk/* /tmp/*
+RUN apt install sqlite3
 EXPOSE 8080
 
 CMD ["./serveur"]
