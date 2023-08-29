@@ -33,9 +33,12 @@ func GetPostAndStuff(pageNum int) (postandstuff []Models.PostAndStuff, pages []i
 		return nil, pages, err
 	}
 
-	perPage := 2
+	perPage := 5
 	totalPages := int(math.Ceil(float64(totalPosts) / float64(perPage)))
-	pages = make([]int, totalPages)
+
+	for i := 1; i <= totalPages; i++ {
+		pages = append(pages, i)
+	}
 
 	// Calculer l'offset pour la requête SQL-
 	offset := (pageNum - 1) * perPage

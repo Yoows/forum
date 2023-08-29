@@ -17,16 +17,9 @@
         <li>
           <a href=""><span>Previous</span></a>
         </li>
-        <li class="current"><a href="/?page=1">1</a></li>
-        <li><a href="/?page=2">2</a></li>
-        <li><a href="/?page=3">3</a></li>
-        <li><a href="/?page=4">4</a></li>
-        <li><a href="/?page=5">5</a></li>
-        <li><a href="/?page=6">6</a></li>
-        <li><a href="/?page=7">7</a></li>
-        <li><a href="/?page=8">8</a></li>
-        <li><a href="/?page=9">9</a></li>
-        <li><a href="/?page=10">10</a></li>
+        {{range $index := .TotalPages}}
+        <li><a href="/?page={{$index}}">{{$index}}</a></li>
+        {{end}}
         <li>
           <a href=""><span>Next</span></a>
         </li>
