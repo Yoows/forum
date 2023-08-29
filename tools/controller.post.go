@@ -218,3 +218,66 @@ func GetUUIDsByCategoryID(categoryID int) ([]string, error) {
 
 	return uuids, nil
 }
+
+func GetPostsByUserID(pageNum int, usersessionID int) ([]Models.PostAndStuff, []int, error) {
+	db := OpenDB()
+	defer db.Close()
+
+	perPage := 5
+	offset := (pageNum - 1) * perPage
+
+	// Fetch all comments for all posts
+	commentQuery := `SELECT id_post, comment_content, username FROM comments NATURAL JOIN users`
+	rowsComment, err := db.Query(commentQuery)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer rowsComment.Close()
+
+	commentsByPost := make(map[int][]Models.PostComments)
+	for rowsComment.Next() {
+		var comment Models.PostComments
+		err := rowsComment.Scan(&comment.ID_Post, &comment.Content, &comment.Username)
+		if err != nil {
+			return nil, nil, err
+		}
+		commentsByPost[comment.ID_Post] = append(commentsByPost[comment.ID_Post], comment)
+	}
+
+	var posts []Models.PostAndStuff
+
+	postQuery := `
+        SELECT p.id_post, p.post_title, p.post_content, u.username, u.email, p.uuid_post_categories, p.time
+        FROM posts p
+        INNER JOIN users u ON p.id_user = u.id_user
+        WHERE p.uuid_post_categories = ?
+        ORDER BY p.time DESC
+		LIMIT ? OFFSET ?
+    `
+	rows, err := db.Query(postQuery, usersessionID, perPage, offset)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var post Models.PostAndStuff
+		err := rows.Scan(&post.ID, &post.Title, &post.Content, &post.Username, &post.User_Email, &post.Uuid_Categories, &post.Time)
+		if err != nil {
+			return nil, nil, err
+		}
+
+		post.Comments = commentsByPost[post.ID]
+		categories := GetCategoriesPost(post.Uuid_Categories)
+		post.Categories = categories
+
+		posts = append(posts, post)
+	}
+
+	totalPages := (len(posts) + perPage - 1) / perPage
+	pages := make([]int, totalPages)
+	for i := range pages {
+		pages[i] = i + 1
+	}
+	return posts, pages, nil
+}

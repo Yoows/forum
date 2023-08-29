@@ -31,6 +31,8 @@ var Routes = []Models.Route{
 	{Path: "/category", Handler: FilterCategoryHandler, Method: "POST"},
 	{Path: "/like", Handler: LikePostHandler, Method: "POST"},
 	{Path: "/dislike", Handler: DislikePostHandler, Method: "POST"},
+	{Path: "/myposts", Handler: FilterPostsHandler, Method: "POST"},
+
 }
 
 // Load HTML templates
@@ -382,4 +384,31 @@ func DislikePostHandler(w http.ResponseWriter, r *http.Request) {
 		DislikePost(postID, userID)
 	}
 	http.Redirect(w, r, "/", http.StatusSeeOther)
+}
+
+func FilterPostsHandler(w http.ResponseWriter, r *http.Request){
+	userSession, _ := IsAuthenticated(r)
+	var posts []Models.PostAndStuff
+
+	userSessionIDStr := r.URL.Query().Get("UserSessionID")
+	UserSessionID, err := strconv.Atoi(userSessionIDStr)
+	if err != nil {
+		http.Error(w, "Invalid usersession ID", http.StatusBadRequest)
+		return
+	}
+
+	posts, pages, err := GetPostsByUserID(1, UserSessionID)
+	if err != nil {
+		http.Error(w, "Error fetching posts", http.StatusInternalServerError)
+		return
+	}
+
+	HtmlResponse := Models.HtmlResponse{
+		Session:    userSession,
+		Data:       posts,
+		TotalPages: pages,
+		Categories: GetCategories(),
+	}
+	RenderTemplate(w, "index", HtmlResponse)
+
 }
