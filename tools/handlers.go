@@ -82,12 +82,6 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	RenderTemplate(w, "index", htmlResponse)
-
-	if auth {
-		htmlResponse.Session = userSession
-		htmlResponse.Data = GetCategories()
-		RenderTemplate(w, "navbar_connected", htmlResponse)
-	}
 }
 
 func SigninHandler(w http.ResponseWriter, r *http.Request) {
@@ -333,6 +327,7 @@ func FilterCategoryHandler(w http.ResponseWriter, r *http.Request) {
 		Session:    userSession,
 		Data:       posts,
 		TotalPages: pages,
+		Categories: GetCategories(),
 	}
 	RenderTemplate(w, "index", HtmlResponse)
 }
