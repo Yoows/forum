@@ -31,7 +31,7 @@
             <a href="/dislike?postid={{.ID}}">dislike</a>{{.Dislikes}}
           </p>
           <br />
-          <p><a href="/createcomment">Comment...</a></p>
+          <p><a href="/createcomment?postid={{.ID}}">Comment...</a></p>
           <br />
           {{range $comment := .Comments}}
           <div class="comment">

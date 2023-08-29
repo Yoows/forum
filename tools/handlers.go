@@ -227,6 +227,7 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	userSession, auth := IsAuthenticated(r)
 
 	if !auth {
+		fmt.Fprintf(w, "<script>alert('Woops! To be allowed to create a post you have to log in.')</script>")
 		http.Redirect(w, r, "/", http.StatusUnauthorized)
 		return
 	}
@@ -272,8 +273,8 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 	userSession, auth := IsAuthenticated(r)
 
 	if !auth {
-		fmt.Fprintf(w, "<script>alert('Woops! To be allowed to comment or like you have to log in.')</script>")
-		http.Redirect(w, r, "/", http.StatusSeeOther)
+		fmt.Fprintf(w, "<script>alert('Woops! To be allowed to comment you have to log in.')</script>")
+		http.Redirect(w, r, "/", http.StatusUnauthorized)
 		return
 	}
 
