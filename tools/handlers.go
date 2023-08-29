@@ -28,7 +28,7 @@ var Routes = []Models.Route{
 	{Path: "/logout", Handler: LogoutHandler},
 	{Path: "/createpost", Handler: CreatePostHandler, Method: "POST"},
 	{Path: "/createcomment", Handler: CreateCommentHandler, Method: "POST"},
-	{Path: "/category", Handler: CategoryHandler, Method: "POST"},
+	{Path: "/category", Handler: FilterCategoryHandler, Method: "POST"},
 	{Path: "/like", Handler: LikePostHandler, Method: "POST"},
 	{Path: "/dislike", Handler: DislikePostHandler, Method: "POST"},
 }
@@ -306,7 +306,7 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 	RenderTemplate(w, "createcomment", HtmlResponse)
 }
 
-func CategoryHandler(w http.ResponseWriter, r *http.Request) {
+func FilterCategoryHandler(w http.ResponseWriter, r *http.Request) {
 	userSession, _ := IsAuthenticated(r)
 	var posts []Models.PostAndStuff
 

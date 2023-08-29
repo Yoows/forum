@@ -131,53 +131,6 @@ func GetCategoriesPost(uuid string) []string {
 	return categories
 }
 
-func GetCategoriesPostById(id int) []string {
-	db := OpenDB()
-	defer db.Close()
-
-	categories := []string{}
-
-	categoryRows, err := db.Query("SELECT uuid_post_categories FROM post_categories WHERE  id_category = ?", id)
-	if err != nil {
-		HandleError(err, "Fetching categories from database.")
-		return categories
-	}
-	defer categoryRows.Close()
-
-	for categoryRows.Next() {
-		var category int
-		if err := categoryRows.Scan(&category); err != nil {
-			HandleError(err, "Scanning categories from database.")
-			return categories
-		}
-
-		var formattedCategory string
-		err := db.QueryRow("SELECT content FROM categories WHERE id_category = ?", category).Scan(&formattedCategory)
-		if err != nil {
-			HandleError(err, "Fetching formatted category content from database.")
-			continue
-		}
-
-		categories = append(categories, formattedCategory)
-	}
-	return categories
-}
-
-func GetCategoryUUID(id int) (string, error) {
-	db := OpenDB()
-	defer db.Close()
-
-	var uuid string
-
-	err := db.QueryRow("SELECT uuid_post_categories FROM post_categories WHERE id_category = ?", id).
-		Scan(&uuid)
-	if err != nil {
-		return "", err
-	}
-
-	return uuid, nil
-}
-
 func GetPostsByUUIDs(pageNum int, uuids []string) ([]Models.PostAndStuff, []int, error) {
 	db := OpenDB()
 	defer db.Close()
@@ -241,32 +194,6 @@ func GetPostsByUUIDs(pageNum int, uuids []string) ([]Models.PostAndStuff, []int,
 	}
 
 	return posts, pages, nil
-}
-
-func GetCategoryIDsByUUID(uuid string) ([]int, error) {
-	db := OpenDB()
-	defer db.Close()
-
-	var categoryIDs []int
-
-	rows, err := db.Query("SELECT id_category FROM post_categories WHERE uuid_post_categories = ?", uuid)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-
-	for rows.Next() {
-		var categoryID int
-		if err := rows.Scan(&categoryID); err != nil {
-			return nil, err
-		}
-		categoryIDs = append(categoryIDs, categoryID)
-	}
-
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return categoryIDs, nil
 }
 
 func GetUUIDsByCategoryID(categoryID int) ([]string, error) {
