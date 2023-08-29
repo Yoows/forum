@@ -33,6 +33,10 @@ func GetPostAndStuff(pageNum int) (postandstuff []Models.PostAndStuff, pages []i
 		return nil, pages, err
 	}
 
+	if totalPosts <= 0 {
+		return nil, nil, err
+	}
+
 	perPage := 5
 	totalPages := int(math.Ceil(float64(totalPosts) / float64(perPage)))
 
