@@ -393,27 +393,26 @@ func FilterPostsHandler(w http.ResponseWriter, r *http.Request) {
 
 	idUsername := GetIDUserFromSession(userSession)
 
+	var posts []Models.PostAndStuff
+	posts, pages, err := GetPostsByUserID(1, idUsername)
+	if err != nil {
+		http.Error(w, "Error fetching posts", http.StatusInternalServerError)
+		return
+	}
 
-		var posts []Models.PostAndStuff
-		posts, pages, err := GetPostsByUserID(1, idUsername)
-		if err != nil {
-			http.Error(w, "Error fetching posts", http.StatusInternalServerError)
-			return
-		}
+	var sessionModel Models.Session
+	if auth {
+		sessionModel = userSession
+	} else {
+		sessionModel = Models.Session{}
+	}
 
-		var sessionModel Models.Session
-		if auth {
-			sessionModel = userSession
-		} else {
-			sessionModel = Models.Session{}
-		}
-
-		HtmlResponse := Models.HtmlResponse{
-			Session:    sessionModel,
-			Data:       posts,
-			TotalPages: pages,
-			Categories: GetCategories(),
-			IdUser:     idUsername,
-		}
-		RenderTemplate(w, "index", HtmlResponse)
+	HtmlResponse := Models.HtmlResponse{
+		Session:    sessionModel,
+		Data:       posts,
+		TotalPages: pages,
+		Categories: GetCategories(),
+		IdUser:     idUsername,
+	}
+	RenderTemplate(w, "index", HtmlResponse)
 }
