@@ -1,106 +1,141 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
-    <link rel="stylesheet" href="/css/index.css" />
-    <link href="https://fonts.googleapis.com/css?family=Roboto:400,300" rel="stylesheet" type="text/css" />
-    <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons" />
-    <title>Forum</title>
-  </head>
 
-  <body>
-    <div class="nav">
-      {{if .Session.Token}} {{template "navbar_connected.html" .}} {{else}} {{template "navbar_disconnected.html" .}}
-      {{end}}
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <link rel="stylesheet" href="/css/index.css?v=33.0" />
+  <link href="https://fonts.googleapis.com/css?family=Roboto:400,300" rel="stylesheet" type="text/css" />
+  <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons" />
+  <title>Forum</title>
+</head>
+
+<body>
+  <div class="nav">
+    {{if .Session.Token}} {{template "navbar_connected.html" .}} {{else}} {{template "navbar_disconnected.html" .}}
+    {{end}}
+  </div>
+
+  <div class="container">
+    <div class="left-column">
+      <h2>01 forum</h2>
+      <p>
+        Welcome to our vibrant community where diverse voices come together to discuss everything under the sun!. 01
+        Forum enables healthy and productive collaboration.
+      </p>
+      <div>
+        <a class="create1" href="/createpost">Create Post</a>
+      </div>
     </div>
-
-    <div class="container">
-      <div class="posts">
-        {{range .Data}}
-        <div class="card">
-          <h2 class="postTitle">{{.Title}} <span class="postCategory">{{.Categories}}</span></h2>
-          <p class="postContent">{{.Content}}</p>
-          <hr />
-          <br />
-          <p>
+    <div class="posts">
+    {{range .Data}}
+    <div class="card">
+      <div class="top-section">
+        <div class="poster-info">
+          <img class="poster-image" src="assets/img.jpg" alt="Profile image">
+          <div class="poster-details">
+            <p class="poster-name">{{.Username}}</p>
+            <p class="time-ago" data-timestamp="{{.Time}}"></p>
+          </div>
+        </div>
+        <p class="postCategory">{{.Categories}}</p>
+      </div>
+      <div class="title">
+        <h2 class="postTitle">{{.Title}}</h2>
+      </div>
+      <p class="postContent">{{.Content}}</p>
+      <!-- <hr /> -->
+      <!-- <br /> -->
+      <!-- <p>
             Posted by
             <span class="poster">{{.Username}} <span class="time-ago" data-timestamp="{{.Time}}"></span></span>
-          </p>
-          <p class="like">
+          </p> -->
+      <div class="like-comment">
+          <p class="like-dislike">
             <a href="/like?postid={{.ID}}"> <i class="material-icons">thumb_up</i></a> {{.Likes}}
-            <a href="/dislike?postid={{.ID}}"> <i class="material-icons">thumb_down</i></a
-            >{{.Dislikes}}
+            <a href="/dislike?postid={{.ID}}"> <i class="dislike material-icons">thumb_down</i></a> {{.Dislikes}}
           </p>
-          <br />
-          <p><a href="/createcomment?postid={{.ID}}">Comment...</a></p>
-          <br />
-          {{range $comment := .Comments}}
-          <div class="comment">
-            <p><b>{{$comment.Username}}: </b>{{$comment.Content}}</p>
-          </div>
-          {{end}}
+          <a href="/postdetails?postid={{.ID}}" class="more-details">See more</a>
+          <!-- <p class="comment-link"> -->
+             <!-- <a href="/createcomment?postid={{.ID}}">Comment...</a> -->
+            <!-- <form class="comment-form" action="/createcomment" method="post">
+              <input type="hidden" name="postid" value="{{.ID}}">
+              <input class="comment-input" type="text" name="comment" placeholder="Add a comment...">
+              <button class="comment-submit" type="submit"><i class="fas fa-comment"></i></button>
+            </form>             -->
+          <!-- </p> -->
+      </div>
+      <!-- <br /> -->
+      <!-- <br /> -->
+      <!-- <div class="comment-section">
+        {{range $comment := .Comments}}
+        <div class="comment">
+          <p><b>{{$comment.Username}}: </b>{{$comment.Content}}</p>
         </div>
         {{end}}
-      </div>
-
-      <div class="rightcolumn">
-        <div>
-          <a class="create" href="/createpost">Create Post</a>
-        </div>
-        <div class="card2">
-          <h3>Top Users</h3>
-          <div class="username">
-            <img class="person-image" src="assets/img.jpg" alt="Image" />
-            <h3 class="person-name">Yoows</h3>
-            <span class="likes">11.5k</span>
-          </div>
-          <br />
-        </div>
-      </div>
+      </div> -->
+    </div>
+    {{end}}
     </div>
 
-    <div class="footer">{{template "footer.html" .}}</div>
-  </body>
+    <div class="right-column">
+      <div>
+        <a class="create" href="/createpost">Create Post</a>
+      </div>
+      <div class="card2">
+        <h3>Top Users</h3>
+        <div class="username">
+          <img class="person-image" src="assets/img.jpg" alt="Image" />
+          <h3 class="person-name">Yoows</h3>
+          <span class="likes">11.5k</span>
+        </div>
+        <br />
+      </div>
+    </div>
+  </div>
 
-  <script>
-    // Function to calculate and update relative time
-    function updateRelativeTime() {
-      const timeElements = document.querySelectorAll(".time-ago");
-      timeElements.forEach((element) => {
-        const formattedTime = element.getAttribute("data-timestamp");
-        const trimmedTime = formattedTime.split(".")[0];
-        const timestamp = Math.floor(new Date(trimmedTime).getTime() / 1000);
-        const currentTime = Math.floor(Date.now() / 1000);
-        const timeDifference = currentTime - timestamp;
-        
-        let timeString;
-        if (timeDifference < 60) {
-          timeString = `${timeDifference}s ago`;
-        } else if (timeDifference < 3600) {
-          const minutes = Math.floor(timeDifference / 60);
-          timeString = `${minutes}min ago`;
-        } else if (timeDifference < 86400) {
-          const hours = Math.floor(timeDifference / 3600);
-          timeString = `${hours}h ago`;
-        } else if (timeDifference < 172800) {
-          timeString = "1day ago";
-        } else {
-          const days = Math.floor(timeDifference / 86400);
-          timeString = `${days}days ago`;
-        }
+  <div class="footer">{{template "footer.html" .}}</div>
+</body>
 
-        element.textContent = timeString;
-      });
-    }
+<script>
+  // Function to calculate and update relative time
+  function updateRelativeTime() {
+    const timeElements = document.querySelectorAll(".time-ago");
+    timeElements.forEach((element) => {
+      const formattedTime = element.getAttribute("data-timestamp");
+      const trimmedTime = formattedTime.split(".")[0];
+      const timestamp = Math.floor(new Date(trimmedTime).getTime() / 1000);
+      const currentTime = Math.floor(Date.now() / 1000);
+      const timeDifference = currentTime - timestamp;
 
-    // Call the function initially
-    updateRelativeTime();
+      let timeString;
+      if (timeDifference < 60) {
+        timeString = `${timeDifference}s ago`;
+      } else if (timeDifference < 3600) {
+        const minutes = Math.floor(timeDifference / 60);
+        timeString = `${minutes}min ago`;
+      } else if (timeDifference < 86400) {
+        const hours = Math.floor(timeDifference / 3600);
+        timeString = `${hours}h ago`;
+      } else if (timeDifference < 172800) {
+        timeString = "1day ago";
+      } else {
+        const days = Math.floor(timeDifference / 86400);
+        timeString = `${days}days ago`;
+      }
 
-    // Call the function every minute to keep updating the time difference
-    setInterval(updateRelativeTime, 60000); // 60000 milliseconds = 1 minute
-  </script>
+      element.textContent = timeString;
+    });
+  }
+
+  // Call the function initially
+  updateRelativeTime();
+
+  // Call the function every minute to keep updating the time difference
+  setInterval(updateRelativeTime, 60000); // 60000 milliseconds = 1 minute
+</script>
+
 </html>

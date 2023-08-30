@@ -26,6 +26,7 @@ var Routes = []Models.Route{
 	{Path: "/signup", Handler: SignupHandler, Method: "POST"},
 	{Path: "/about", Handler: AboutHandler, Method: "GET"},
 	{Path: "/logout", Handler: LogoutHandler},
+	{Path: "/postdetails", Handler: PostDetailHandler},
 	{Path: "/createpost", Handler: CreatePostHandler, Method: "POST"},
 	{Path: "/createcomment", Handler: CreateCommentHandler, Method: "POST"},
 	{Path: "/category", Handler: FilterCategoryHandler, Method: "POST"},
@@ -411,4 +412,27 @@ func FilterPostsHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	RenderTemplate(w, "index", HtmlResponse)
 
+}
+func PostDetailHandler(w http.ResponseWriter, r *http.Request) {
+	userSession, _ := IsAuthenticated(r)
+
+	post_id := r.URL.Query().Get("postid")
+	postID, err := strconv.Atoi(post_id)
+	if err != nil {
+		http.Error(w, "/", http.StatusBadRequest)
+	}
+
+	posts, pages, err := GetPostsByID(1, postID)
+	if err != nil {
+		http.Error(w, "Error fetching posts", http.StatusInternalServerError)
+		return
+	}
+
+	HtmlResponse := Models.HtmlResponse{
+		Session:    userSession,
+		Data:       posts,
+		TotalPages: pages,
+		Categories: GetCategories(),
+	}
+	RenderTemplate(w, "post-details", HtmlResponse)
 }
