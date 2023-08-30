@@ -70,6 +70,7 @@ a {
 /* Lien visité */
 .section a:visited {
   text-decoration: none;
+  color: white;
 }
 
 /* Lien au survol de la souris */
