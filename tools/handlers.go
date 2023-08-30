@@ -383,6 +383,7 @@ func LikeCommentHandler(w http.ResponseWriter, r *http.Request) {
 		RemoveLikeFromComment(commentID, userID)
 	} else {
 		LikeComment(commentID, userID)
+		fmt.Println("Hello")
 	}
 	if UserHasAlreadyDislikedComment(commentID, userID) {
 		RemoveDislikeFromComment(commentID, userID)
