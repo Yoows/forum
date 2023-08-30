@@ -31,7 +31,8 @@ var Routes = []Models.Route{
 	{Path: "/category", Handler: FilterCategoryHandler, Method: "POST"},
 	{Path: "/like", Handler: LikePostHandler, Method: "POST"},
 	{Path: "/dislike", Handler: DislikePostHandler, Method: "POST"},
-	{Path: "/myposts", Handler: FilterPostsHandler, Method: "POST"},
+	{Path: "/myposts", Handler: FilterPostsByYourPostsHandler, Method: "POST"},
+	{Path: "/likedposts", Handler: FilterPostsByLikedPostsHandler, Method: "POST"},
 }
 
 // Load HTML templates
@@ -388,13 +389,42 @@ func DislikePostHandler(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
-func FilterPostsHandler(w http.ResponseWriter, r *http.Request) {
+func FilterPostsByYourPostsHandler(w http.ResponseWriter, r *http.Request) {
 	userSession, auth := IsAuthenticated(r)
 
 	idUsername := GetIDUserFromSession(userSession)
 
 	var posts []Models.PostAndStuff
 	posts, pages, err := GetPostsByUserID(1, idUsername)
+	if err != nil {
+		http.Error(w, "Error fetching posts", http.StatusInternalServerError)
+		return
+	}
+
+	var sessionModel Models.Session
+	if auth {
+		sessionModel = userSession
+	} else {
+		sessionModel = Models.Session{}
+	}
+
+	HtmlResponse := Models.HtmlResponse{
+		Session:    sessionModel,
+		Data:       posts,
+		TotalPages: pages,
+		Categories: GetCategories(),
+		IdUser:     idUsername,
+	}
+	RenderTemplate(w, "index", HtmlResponse)
+}
+
+func FilterPostsByLikedPostsHandler(w http.ResponseWriter, r *http.Request) {
+	userSession, auth := IsAuthenticated(r)
+
+	idUsername := GetIDUserFromSession(userSession)
+
+	var posts []Models.PostAndStuff
+	posts, pages, err := GetPostsLikedByUserID(1, idUsername)
 	if err != nil {
 		http.Error(w, "Error fetching posts", http.StatusInternalServerError)
 		return

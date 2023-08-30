@@ -220,29 +220,29 @@ func GetUUIDsByCategoryID(categoryID int) ([]string, error) {
 }
 
 func GetPostsByUserID(pageNum int, userID int) (postandstuff []Models.PostAndStuff, pages []int, err error) {
-    db := OpenDB()
-    defer db.Close()
+	db := OpenDB()
+	defer db.Close()
 
-    var totalPosts int
-    err = db.QueryRow("SELECT COUNT(*) FROM posts WHERE id_user = ?", userID).Scan(&totalPosts)
-    if err != nil {
-        return nil, pages, err
-    }
+	var totalPosts int
+	err = db.QueryRow("SELECT COUNT(*) FROM posts WHERE id_user = ?", userID).Scan(&totalPosts)
+	if err != nil {
+		return nil, pages, err
+	}
 
-    if totalPosts <= 0 {
-        return nil, nil, err
-    }
+	if totalPosts <= 0 {
+		return nil, nil, err
+	}
 
-    perPage := 5
-    totalPages := int(math.Ceil(float64(totalPosts) / float64(perPage)))
+	perPage := 5
+	totalPages := int(math.Ceil(float64(totalPosts) / float64(perPage)))
 
-    for i := 1; i <= totalPages; i++ {
-        pages = append(pages, i)
-    }
+	for i := 1; i <= totalPages; i++ {
+		pages = append(pages, i)
+	}
 
-    offset := (pageNum - 1) * perPage
+	offset := (pageNum - 1) * perPage
 
-    rows, err := db.Query(`
+	rows, err := db.Query(`
         SELECT p.id_post, p.post_title, p.post_content, u.username, u.email, p.uuid_post_categories, p.time
         FROM posts p
         INNER JOIN users u ON p.id_user = u.id_user
@@ -250,47 +250,124 @@ func GetPostsByUserID(pageNum int, userID int) (postandstuff []Models.PostAndStu
         ORDER BY p.time DESC
         LIMIT ? OFFSET ?
     `, userID, perPage, offset)
-    if err != nil {
-        return nil, pages, err
-    }
-    defer rows.Close()
+	if err != nil {
+		return nil, pages, err
+	}
+	defer rows.Close()
 
-    rowsComment, err := db.Query(`SELECT id_post, comment_content, username FROM comments NATURAL JOIN users`)
-    if err != nil {
-        return nil, pages, err
-    }
-    defer rowsComment.Close()
+	rowsComment, err := db.Query(`SELECT id_post, comment_content, username FROM comments NATURAL JOIN users`)
+	if err != nil {
+		return nil, pages, err
+	}
+	defer rowsComment.Close()
 
-    var comments []Models.PostComments
-    for rowsComment.Next() {
-        var comment Models.PostComments
-        err := rowsComment.Scan(&comment.ID_Post, &comment.Content, &comment.Username)
-        if err != nil {
-            return nil, pages, err
-        }
-        comments = append(comments, comment)
-    }
+	var comments []Models.PostComments
+	for rowsComment.Next() {
+		var comment Models.PostComments
+		err := rowsComment.Scan(&comment.ID_Post, &comment.Content, &comment.Username)
+		if err != nil {
+			return nil, pages, err
+		}
+		comments = append(comments, comment)
+	}
 
-    var posts []Models.PostAndStuff
-    for rows.Next() {
-        var post Models.PostAndStuff
-        err := rows.Scan(&post.ID, &post.Title, &post.Content, &post.Username, &post.User_Email, &post.Uuid_Categories, &post.Time)
-        if err != nil {
-            return nil, pages, err
-        }
+	var posts []Models.PostAndStuff
+	for rows.Next() {
+		var post Models.PostAndStuff
+		err := rows.Scan(&post.ID, &post.Title, &post.Content, &post.Username, &post.User_Email, &post.Uuid_Categories, &post.Time)
+		if err != nil {
+			return nil, pages, err
+		}
 
-        post.Comments = []Models.PostComments{} // Initialize comments for this post
-        categories := GetCategoriesPost(post.Uuid_Categories)
-        post.Categories = categories
-        post.Likes = GetLikeFromPost(post.ID)
-        post.Dislikes = GetDislikesFromPost(post.ID)
-        for _, comment := range comments {
-            if comment.ID_Post == post.ID {
-                post.Comments = append(post.Comments, comment)
-            }
-        }
-        posts = append(posts, post)
-    }
+		post.Comments = []Models.PostComments{} // Initialize comments for this post
+		categories := GetCategoriesPost(post.Uuid_Categories)
+		post.Categories = categories
+		post.Likes = GetLikeFromPost(post.ID)
+		post.Dislikes = GetDislikesFromPost(post.ID)
+		for _, comment := range comments {
+			if comment.ID_Post == post.ID {
+				post.Comments = append(post.Comments, comment)
+			}
+		}
+		posts = append(posts, post)
+	}
 
-    return posts, pages, nil
+	return posts, pages, nil
+}
+
+func GetPostsLikedByUserID(pageNum int, userID int) (postandstuff []Models.PostAndStuff, pages []int, err error) {
+	db := OpenDB()
+	defer db.Close()
+
+	var totalPosts int
+	err = db.QueryRow("SELECT COUNT(*) FROM post_likes WHERE id_user = ?", userID).Scan(&totalPosts)
+	if err != nil {
+		return nil, pages, err
+	}
+
+	if totalPosts <= 0 {
+		return nil, nil, err
+	}
+
+	perPage := 5
+	totalPages := int(math.Ceil(float64(totalPosts) / float64(perPage)))
+
+	for i := 1; i <= totalPages; i++ {
+		pages = append(pages, i)
+	}
+
+	offset := (pageNum - 1) * perPage
+
+	rows, err := db.Query(`
+		SELECT p.id_post, p.post_title, p.post_content, u.username, u.email, p.uuid_post_categories, p.time
+		FROM posts p
+		INNER JOIN post_likes pl ON p.id_post = pl.id_post
+		INNER JOIN users u ON p.id_user = u.id_user
+		WHERE pl.id_user = ?
+        ORDER BY p.time DESC
+        LIMIT ? OFFSET ?
+    `, userID, perPage, offset)
+	if err != nil {
+		return nil, pages, err
+	}
+	defer rows.Close()
+
+	rowsComment, err := db.Query(`SELECT id_post, comment_content, username FROM comments NATURAL JOIN users`)
+	if err != nil {
+		return nil, pages, err
+	}
+	defer rowsComment.Close()
+
+	var comments []Models.PostComments
+	for rowsComment.Next() {
+		var comment Models.PostComments
+		err := rowsComment.Scan(&comment.ID_Post, &comment.Content, &comment.Username)
+		if err != nil {
+			return nil, pages, err
+		}
+		comments = append(comments, comment)
+	}
+
+	var posts []Models.PostAndStuff
+	for rows.Next() {
+		var post Models.PostAndStuff
+		err := rows.Scan(&post.ID, &post.Title, &post.Content, &post.Username, &post.User_Email, &post.Uuid_Categories, &post.Time)
+		if err != nil {
+			return nil, pages, err
+		}
+
+		post.Comments = []Models.PostComments{} // Initialize comments for this post
+		categories := GetCategoriesPost(post.Uuid_Categories)
+		post.Categories = categories
+		post.Likes = GetLikeFromPost(post.ID)
+		post.Dislikes = GetDislikesFromPost(post.ID)
+		for _, comment := range comments {
+			if comment.ID_Post == post.ID {
+				post.Comments = append(post.Comments, comment)
+			}
+		}
+		posts = append(posts, post)
+	}
+
+	return posts, pages, nil
 }
