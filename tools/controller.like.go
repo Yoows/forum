@@ -93,12 +93,12 @@ func GetLikeFromPost(postID int) int {
 }
 
 func GetDislikesFromPost(postID int) int {
-	var Likes int
+	var Dislikes int
 	db := OpenDB()
 	defer db.Close()
-	err := db.QueryRow("SELECT COUNT(*) FROM post_likes WHERE id_post = ? AND like_type = -1 ", postID).Scan(&Likes)
+	err := db.QueryRow("SELECT COUNT(*) FROM post_likes WHERE id_post = ? AND like_type = -1 ", postID).Scan(&Dislikes)
 	if err != nil {
 		HandleError(err, "GetLikeFromPost")
 	}
-	return Likes
+	return Dislikes
 }

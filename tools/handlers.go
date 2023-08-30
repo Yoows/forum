@@ -30,6 +30,8 @@ var Routes = []Models.Route{
 	{Path: "/createcomment", Handler: CreateCommentHandler, Method: "POST"},
 	{Path: "/category", Handler: FilterCategoryHandler, Method: "POST"},
 	{Path: "/like", Handler: LikePostHandler, Method: "POST"},
+	{Path: "/likecomment", Handler: LikeCommentHandler, Method: "POST"},
+	{Path: "/dislikecomment", Handler: DislikeCommentHandler, Method: "POST"},
 	{Path: "/dislike", Handler: DislikePostHandler, Method: "POST"},
 	{Path: "/myposts", Handler: FilterPostsByYourPostsHandler, Method: "POST"},
 	{Path: "/likedposts", Handler: FilterPostsByLikedPostsHandler, Method: "POST"},
@@ -363,6 +365,33 @@ func LikePostHandler(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
+func LikeCommentHandler(w http.ResponseWriter, r *http.Request) {
+	userSession, authSession := IsAuthenticated(r)
+	if !authSession {
+		fmt.Fprintf(w, "<script>Oops ! You must be logged in first !</script>")
+		return
+	}
+
+	comment_id := r.URL.Query().Get("comment_id")
+	commentID, err := strconv.Atoi(comment_id)
+	if err != nil {
+		http.Error(w, "/", http.StatusBadRequest)
+	}
+	userID := GetIDUserFromSession(userSession)
+
+	if UserHasAlreadyLikedComment(commentID, userID) {
+		RemoveLikeFromComment(commentID, userID)
+	} else {
+		LikeComment(commentID, userID)
+	}
+	if UserHasAlreadyDislikedComment(commentID, userID) {
+		RemoveDislikeFromComment(commentID, userID)
+		LikeComment(commentID, userID)
+	}
+
+	http.Redirect(w, r, "/", http.StatusSeeOther)
+}
+
 func DislikePostHandler(w http.ResponseWriter, r *http.Request) {
 	userSession, authSession := IsAuthenticated(r)
 	if !authSession {
@@ -389,9 +418,39 @@ func DislikePostHandler(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
+func DislikeCommentHandler(w http.ResponseWriter, r *http.Request) {
+	userSession, authSession := IsAuthenticated(r)
+	if !authSession {
+		fmt.Fprintf(w, "<script>Oops ! You must be logged in first !</script>")
+		return
+	}
+
+	comment_id := r.URL.Query().Get("comment_id")
+	commentID, err := strconv.Atoi(comment_id)
+	if err != nil {
+		http.Error(w, "/", http.StatusBadRequest)
+	}
+	userID := GetIDUserFromSession(userSession)
+
+	if UserHasAlreadyDisliked(commentID, userID) {
+		RemoveDislikeFromComment(commentID, userID)
+	} else {
+		DislikeComment(commentID, userID)
+	}
+	if UserHasAlreadyLikedComment(commentID, userID) {
+		RemoveLikeFromComment(commentID, userID)
+		DislikeComment(commentID, userID)
+	}
+
+	http.Redirect(w, r, "/", http.StatusSeeOther)
+}
+
 func FilterPostsByYourPostsHandler(w http.ResponseWriter, r *http.Request) {
 	userSession, auth := IsAuthenticated(r)
-
+	if !auth {
+		fmt.Fprintf(w, "<script>Oops ! You must be logged in first !</script>")
+		return
+	}
 	idUsername := GetIDUserFromSession(userSession)
 
 	var posts []Models.PostAndStuff
@@ -420,6 +479,10 @@ func FilterPostsByYourPostsHandler(w http.ResponseWriter, r *http.Request) {
 
 func FilterPostsByLikedPostsHandler(w http.ResponseWriter, r *http.Request) {
 	userSession, auth := IsAuthenticated(r)
+	if !auth {
+		fmt.Fprintf(w, "<script>Oops ! You must be logged in first !</script>")
+		return
+	}
 
 	idUsername := GetIDUserFromSession(userSession)
 

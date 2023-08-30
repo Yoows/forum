@@ -76,7 +76,7 @@
         const timestamp = Math.floor(new Date(trimmedTime).getTime() / 1000);
         const currentTime = Math.floor(Date.now() / 1000);
         const timeDifference = currentTime - timestamp;
-        
+
         let timeString;
         if (timeDifference < 60) {
           timeString = `${timeDifference}s ago`;

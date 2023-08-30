@@ -99,11 +99,11 @@ func GetPostAndStuff(pageNum int) (postandstuff []Models.PostAndStuff, pages []i
 	return posts, pages, nil
 }
 
-func GetCategoriesPost(uuid string) []string {
+func GetCategoriesPost(uuid string) string {
 	db := OpenDB()
 	defer db.Close()
 
-	categories := []string{}
+	categories := ""
 
 	categoryRows, err := db.Query("SELECT id_category FROM post_categories WHERE uuid_post_categories = ?", uuid)
 	if err != nil {
@@ -125,8 +125,12 @@ func GetCategoriesPost(uuid string) []string {
 			HandleError(err, "Fetching formatted category content from database.")
 			continue
 		}
+		if categories != "" {
+			categories = categories + " #" + formattedCategory
+		} else {
+			categories += "#" + formattedCategory
+		}
 
-		categories = append(categories, formattedCategory)
 	}
 	return categories
 }

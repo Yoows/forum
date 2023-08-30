@@ -13,6 +13,7 @@ func main() {
 	for _, route := range Tools.Routes {
 		http.HandleFunc(route.Path, route.Handler)
 	}
+
 	/*******************/
 	http.Handle("/css/", http.StripPrefix("/css/", http.FileServer(http.Dir("./views/static/css/"))))
 	http.Handle("/assets/", http.StripPrefix("/assets/", http.FileServer(http.Dir("./views/static/assets/"))))
