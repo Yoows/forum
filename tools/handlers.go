@@ -39,12 +39,7 @@ func MiddlewareError(path string, handler http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		defer func() {
 			if r := recover(); r != nil {
-				ErrorPageResponse := Models.ErrorPageResponse{
-					Code: 500,
-					Text: "Oops 🫢! Somes posts take a vacation!",
-				}
-				w.WriteHeader(http.StatusInternalServerError)
-				RenderTemplate(w, "error", ErrorPageResponse)
+				StatusInternalServerError(w)
 			}
 		}()
 
@@ -62,6 +57,24 @@ func MiddlewareError(path string, handler http.HandlerFunc) http.HandlerFunc {
 	}
 }
 
+func StatusBadRequest(w http.ResponseWriter) {
+	ErrorPageResponse := Models.ErrorPageResponse{
+		Code: 400,
+		Text: "Oops 🫢! some posts have been retained by the letter carrier!",
+	}
+	w.WriteHeader(http.StatusBadRequest)
+	RenderTemplate(w, "error", ErrorPageResponse)
+}
+
+func StatusInternalServerError(w http.ResponseWriter) {
+	ErrorPageResponse := Models.ErrorPageResponse{
+		Code: 500,
+		Text: "Oops 🫢! Some posts took vacation!",
+	}
+	w.WriteHeader(http.StatusInternalServerError)
+	RenderTemplate(w, "error", ErrorPageResponse)
+}
+
 // Load HTML templates
 var templates = template.Must(template.ParseGlob("./views/templates/*.html"))
 
@@ -70,7 +83,7 @@ func RenderTemplate(w http.ResponseWriter, tmpl string, i interface{}) {
 	htmlFile := tmpl + ".html"
 	err := templates.ExecuteTemplate(w, htmlFile, i)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		StatusInternalServerError(w)
 	}
 }
 
@@ -88,13 +101,13 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 
 	pageNum, err := strconv.Atoi(pageParam)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		StatusBadRequest(w)
 		return
 	}
 
 	data, totalPages, err := GetPostAndStuff(pageNum)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		StatusBadRequest(w)
 		return
 	}
 	var sessionModel Models.Session
@@ -124,7 +137,6 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 		if !ok {
 			fmt.Fprintf(w, "<script>alert('Woops! Email Or password is incorrect.')</script>")
 			w.WriteHeader(http.StatusUnauthorized)
-			RenderTemplate(w, "signin", nil)
 			return
 		}
 
@@ -161,7 +173,7 @@ func LogoutHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		w.WriteHeader(http.StatusBadRequest)
+		StatusBadRequest(w)
 		return
 	}
 
@@ -205,6 +217,7 @@ func SignupHandler(w http.ResponseWriter, r *http.Request) {
 		hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 		if err != nil {
 			HandleError(err, "hasign password using bcrypt")
+			StatusBadRequest(w)
 			return
 		}
 
@@ -271,7 +284,8 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 				for _, ID_Category := range categories {
 					ID, err := strconv.Atoi(ID_Category)
 					if err != nil {
-						http.Redirect(w, r, "/", http.StatusBadRequest)
+						StatusBadRequest(w)
+						return
 					}
 					CreatePostCategory(uuid_categories, ID)
 				}
@@ -310,7 +324,8 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 		post_ID := r.URL.Query().Get("postid")
 		postID, err := strconv.Atoi(post_ID)
 		if err != nil {
-			http.Redirect(w, r, "/", http.StatusBadRequest)
+			StatusBadRequest(w)
+			return
 		}
 
 		for _, user := range users {
@@ -338,19 +353,19 @@ func FilterCategoryHandler(w http.ResponseWriter, r *http.Request) {
 	categoryIDStr := r.URL.Query().Get("categoryID")
 	categoryID, err := strconv.Atoi(categoryIDStr)
 	if err != nil {
-		http.Error(w, "Invalid category ID", http.StatusBadRequest)
+		StatusBadRequest(w)
 		return
 	}
 
 	uuids, err := GetUUIDsByCategoryID(categoryID)
 	if err != nil {
-		http.Error(w, "Error fetching category UUID", http.StatusInternalServerError)
+		StatusInternalServerError(w)
 		return
 	}
 
 	posts, pages, err := GetPostsByUUIDs(1, uuids)
 	if err != nil {
-		http.Error(w, "Error fetching posts", http.StatusInternalServerError)
+		StatusInternalServerError(w)
 		return
 	}
 
@@ -373,7 +388,8 @@ func LikePostHandler(w http.ResponseWriter, r *http.Request) {
 	post_id := r.URL.Query().Get("postid")
 	postID, err := strconv.Atoi(post_id)
 	if err != nil {
-		http.Error(w, "/", http.StatusBadRequest)
+		StatusBadRequest(w)
+		return
 	}
 	userID := GetIDUserFromSession(userSession)
 
@@ -400,7 +416,8 @@ func DislikePostHandler(w http.ResponseWriter, r *http.Request) {
 	post_id := r.URL.Query().Get("postid")
 	postID, err := strconv.Atoi(post_id)
 	if err != nil {
-		http.Error(w, "/", http.StatusBadRequest)
+		StatusBadRequest(w)
+		return
 	}
 	userID := GetIDUserFromSession(userSession)
 
@@ -424,7 +441,7 @@ func FilterPostsByYourPostsHandler(w http.ResponseWriter, r *http.Request) {
 	var posts []Models.PostAndStuff
 	posts, pages, err := GetPostsByUserID(1, idUsername)
 	if err != nil {
-		http.Error(w, "Error fetching posts", http.StatusInternalServerError)
+		StatusInternalServerError(w)
 		return
 	}
 
@@ -453,7 +470,7 @@ func FilterPostsByLikedPostsHandler(w http.ResponseWriter, r *http.Request) {
 	var posts []Models.PostAndStuff
 	posts, pages, err := GetPostsLikedByUserID(1, idUsername)
 	if err != nil {
-		http.Error(w, "Error fetching posts", http.StatusInternalServerError)
+		StatusInternalServerError(w)
 		return
 	}
 
