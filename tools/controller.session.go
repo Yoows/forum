@@ -110,7 +110,6 @@ func UpdateSession(token string, newExpiry time.Time) {
 
 func GetIDUserFromSession(session Models.Session) int {
 	users := GetUsers()
-
 	for _, user := range users {
 		if user.Username == session.Username {
 			return user.ID

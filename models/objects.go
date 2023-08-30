@@ -71,5 +71,7 @@ type HtmlResponse struct {
 	Session    Session
 	Data       interface{}
 	Categories []Category
+	Users      []User
 	TotalPages []int
+	IdUser     int
 }

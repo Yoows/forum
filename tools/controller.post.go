@@ -219,65 +219,78 @@ func GetUUIDsByCategoryID(categoryID int) ([]string, error) {
 	return uuids, nil
 }
 
-func GetPostsByUserID(pageNum int, usersessionID int) ([]Models.PostAndStuff, []int, error) {
-	db := OpenDB()
-	defer db.Close()
+func GetPostsByUserID(pageNum int, userID int) (postandstuff []Models.PostAndStuff, pages []int, err error) {
+    db := OpenDB()
+    defer db.Close()
 
-	perPage := 5
-	offset := (pageNum - 1) * perPage
+    var totalPosts int
+    err = db.QueryRow("SELECT COUNT(*) FROM posts WHERE id_user = ?", userID).Scan(&totalPosts)
+    if err != nil {
+        return nil, pages, err
+    }
 
-	// Fetch all comments for all posts
-	commentQuery := `SELECT id_post, comment_content, username FROM comments NATURAL JOIN users`
-	rowsComment, err := db.Query(commentQuery)
-	if err != nil {
-		return nil, nil, err
-	}
-	defer rowsComment.Close()
+    if totalPosts <= 0 {
+        return nil, nil, err
+    }
 
-	commentsByPost := make(map[int][]Models.PostComments)
-	for rowsComment.Next() {
-		var comment Models.PostComments
-		err := rowsComment.Scan(&comment.ID_Post, &comment.Content, &comment.Username)
-		if err != nil {
-			return nil, nil, err
-		}
-		commentsByPost[comment.ID_Post] = append(commentsByPost[comment.ID_Post], comment)
-	}
+    perPage := 5
+    totalPages := int(math.Ceil(float64(totalPosts) / float64(perPage)))
 
-	var posts []Models.PostAndStuff
+    for i := 1; i <= totalPages; i++ {
+        pages = append(pages, i)
+    }
 
-	postQuery := `
+    offset := (pageNum - 1) * perPage
+
+    rows, err := db.Query(`
         SELECT p.id_post, p.post_title, p.post_content, u.username, u.email, p.uuid_post_categories, p.time
         FROM posts p
         INNER JOIN users u ON p.id_user = u.id_user
-        WHERE p.uuid_post_categories = ?
+        WHERE p.id_user = ?
         ORDER BY p.time DESC
-		LIMIT ? OFFSET ?
-    `
-	rows, err := db.Query(postQuery, usersessionID, perPage, offset)
-	if err != nil {
-		return nil, nil, err
-	}
-	defer rows.Close()
+        LIMIT ? OFFSET ?
+    `, userID, perPage, offset)
+    if err != nil {
+        return nil, pages, err
+    }
+    defer rows.Close()
 
-	for rows.Next() {
-		var post Models.PostAndStuff
-		err := rows.Scan(&post.ID, &post.Title, &post.Content, &post.Username, &post.User_Email, &post.Uuid_Categories, &post.Time)
-		if err != nil {
-			return nil, nil, err
-		}
+    rowsComment, err := db.Query(`SELECT id_post, comment_content, username FROM comments NATURAL JOIN users`)
+    if err != nil {
+        return nil, pages, err
+    }
+    defer rowsComment.Close()
 
-		post.Comments = commentsByPost[post.ID]
-		categories := GetCategoriesPost(post.Uuid_Categories)
-		post.Categories = categories
+    var comments []Models.PostComments
+    for rowsComment.Next() {
+        var comment Models.PostComments
+        err := rowsComment.Scan(&comment.ID_Post, &comment.Content, &comment.Username)
+        if err != nil {
+            return nil, pages, err
+        }
+        comments = append(comments, comment)
+    }
 
-		posts = append(posts, post)
-	}
+    var posts []Models.PostAndStuff
+    for rows.Next() {
+        var post Models.PostAndStuff
+        err := rows.Scan(&post.ID, &post.Title, &post.Content, &post.Username, &post.User_Email, &post.Uuid_Categories, &post.Time)
+        if err != nil {
+            return nil, pages, err
+        }
 
-	totalPages := (len(posts) + perPage - 1) / perPage
-	pages := make([]int, totalPages)
-	for i := range pages {
-		pages[i] = i + 1
-	}
-	return posts, pages, nil
+        post.Comments = []Models.PostComments{} // Initialize comments for this post
+        categories := GetCategoriesPost(post.Uuid_Categories)
+        post.Categories = categories
+        post.Likes = GetLikeFromPost(post.ID)
+        post.Dislikes = GetDislikesFromPost(post.ID)
+        for _, comment := range comments {
+            if comment.ID_Post == post.ID {
+                post.Comments = append(post.Comments, comment)
+            }
+        }
+        posts = append(posts, post)
+    }
+
+    return posts, pages, nil
 }

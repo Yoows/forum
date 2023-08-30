@@ -15,7 +15,7 @@
         <li class="dropdown">
           <a href="javascript:void(0)" data-item="Filters">Filters</a>
           <div class="dropdown-content">
-            <a href="#">Your posts</a>
+            <a href="/yourposts?UserSessionID={{.IdUser}}">Your posts</a>
             <a href="#">Liked posts</a>
             <div class="sub-dropdown">
               <a href="javascript:void(0)">Categories</a>
@@ -32,7 +32,7 @@
       </ul>
       <div class="user-actions">
         <span class="user-status"><i class="fas fa-circle"></i></span>
-        <a href="#"><i class="fas fa-user"></i>{{.Session.Username}}</a>
+        <a href="#"><i class="fas fa-user"></i>{{.Session.Username}} {{.IdUser}}</a>
         <span class="divider">/</span>
         <a href="/logout"><i class="fas fa-sign-out-alt"></i>Log Out</a>
       </div>

@@ -56,6 +56,8 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 		pageParam = "1"
 	}
 
+	idUsername := GetIDUserFromSession(userSession)
+
 	pageNum, err := strconv.Atoi(pageParam)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
@@ -67,7 +69,6 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-
 	var sessionModel Models.Session
 	if auth {
 		sessionModel = userSession
@@ -80,6 +81,7 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 		Data:       data,
 		Categories: categories,
 		TotalPages: totalPages,
+		IdUser:     idUsername,
 	}
 
 	RenderTemplate(w, "index", htmlResponse)
@@ -387,28 +389,31 @@ func DislikePostHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func FilterPostsHandler(w http.ResponseWriter, r *http.Request) {
-	userSession, _ := IsAuthenticated(r)
-	var posts []Models.PostAndStuff
+	userSession, auth := IsAuthenticated(r)
 
-	userSessionIDStr := r.URL.Query().Get("UserSessionID")
-	UserSessionID, err := strconv.Atoi(userSessionIDStr)
-	if err != nil {
-		http.Error(w, "Invalid usersession ID", http.StatusBadRequest)
-		return
-	}
+	idUsername := GetIDUserFromSession(userSession)
 
-	posts, pages, err := GetPostsByUserID(1, UserSessionID)
-	if err != nil {
-		http.Error(w, "Error fetching posts", http.StatusInternalServerError)
-		return
-	}
 
-	HtmlResponse := Models.HtmlResponse{
-		Session:    userSession,
-		Data:       posts,
-		TotalPages: pages,
-		Categories: GetCategories(),
-	}
-	RenderTemplate(w, "index", HtmlResponse)
+		var posts []Models.PostAndStuff
+		posts, pages, err := GetPostsByUserID(1, idUsername)
+		if err != nil {
+			http.Error(w, "Error fetching posts", http.StatusInternalServerError)
+			return
+		}
 
+		var sessionModel Models.Session
+		if auth {
+			sessionModel = userSession
+		} else {
+			sessionModel = Models.Session{}
+		}
+
+		HtmlResponse := Models.HtmlResponse{
+			Session:    sessionModel,
+			Data:       posts,
+			TotalPages: pages,
+			Categories: GetCategories(),
+			IdUser:     idUsername,
+		}
+		RenderTemplate(w, "index", HtmlResponse)
 }
