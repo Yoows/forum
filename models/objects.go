@@ -75,3 +75,8 @@ type HtmlResponse struct {
 	TotalPages []int
 	IdUser     int
 }
+
+type ErrorPageResponse struct {
+	Code int
+	Text string
+}

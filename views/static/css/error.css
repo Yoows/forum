@@ -1,0 +1,83 @@
+.centerIt {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 90vh;
+}
+
+.page {
+  margin-bottom: 20px;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  font-family: "Allerta Stencil";
+  background-color: #385170;
+}
+
+h1,
+a {
+  margin: 0;
+  padding: 0;
+  text-decoration: none;
+}
+
+.section {
+  padding: 4rem 2rem;
+}
+
+.section .error {
+  font-size: 150px;
+  color: rgb(15, 211, 211);
+  text-shadow: 1px 1px 1px rgb(20, 163, 163), 2px 2px 1px rgb(20, 163, 163), 3px 3px 1px rgb(20, 163, 163),
+    4px 4px 1px rgb(20, 163, 163), 5px 5px 1px rgb(20, 163, 163), 6px 6px 1px rgb(20, 163, 163),
+    7px 7px 1px rgb(20, 163, 163), 8px 8px 1px rgb(20, 163, 163), 25px 25px 8px rgba(0, 0, 0, 0.2);
+}
+
+.page {
+  margin: 2rem 0;
+  font-size: 20px;
+  font-weight: 600;
+  font-family: "Allerta Stencil";
+  font-size: 25px;
+  color: aliceblue;
+}
+
+.back-home {
+  border: 3px solid rgb(224, 220, 220);
+  border-radius: 15px;
+  box-shadow: 10px 5px 5px rgb(20, 163, 163);
+  transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+  display: inline-block;
+  text-transform: uppercase;
+  font-weight: 600;
+  padding: 0.75rem 1rem 0.6rem;
+}
+
+.back-home:hover {
+  transform: scale(1.1) rotate(-10deg);
+  box-shadow: 10px 10px 20px rgba(20, 163, 163, 0.4);
+}
+
+.section a:link {
+  text-decoration: none;
+  color: white;
+}
+
+/* Lien visité */
+.section a:visited {
+  text-decoration: none;
+}
+
+/* Lien au survol de la souris */
+.section a:hover {
+  text-decoration: none;
+}
+
+/* Lien cliqué */
+.section a:active {
+  text-decoration: none;
+}

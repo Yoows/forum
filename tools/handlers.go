@@ -35,6 +35,33 @@ var Routes = []Models.Route{
 	{Path: "/likedposts", Handler: FilterPostsByLikedPostsHandler, Method: "POST"},
 }
 
+func MiddlewareError(path string, handler http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		defer func() {
+			if r := recover(); r != nil {
+				ErrorPageResponse := Models.ErrorPageResponse{
+					Code: 500,
+					Text: "Oops 🫢! Somes posts take a vacation!",
+				}
+				w.WriteHeader(http.StatusInternalServerError)
+				RenderTemplate(w, "error", ErrorPageResponse)
+			}
+		}()
+
+		if r.URL.Path != path {
+			ErrorPageResponse := Models.ErrorPageResponse{
+				Code: 404,
+				Text: "Oops 🫢! There is no post to comment here!",
+			}
+			w.WriteHeader(http.StatusNotFound)
+			RenderTemplate(w, "error", ErrorPageResponse)
+			return
+		}
+
+		handler(w, r)
+	}
+}
+
 // Load HTML templates
 var templates = template.Must(template.ParseGlob("./views/templates/*.html"))
 
@@ -445,4 +472,9 @@ func FilterPostsByLikedPostsHandler(w http.ResponseWriter, r *http.Request) {
 		IdUser:     idUsername,
 	}
 	RenderTemplate(w, "index", HtmlResponse)
+}
+
+func NotFoundHandler(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotFound)
+	fmt.Fprintf(w, "404 - Page not found")
 }
