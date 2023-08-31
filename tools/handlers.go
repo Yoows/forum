@@ -67,6 +67,15 @@ func StatusBadRequest(w http.ResponseWriter) {
 	RenderTemplate(w, "error", ErrorPageResponse)
 }
 
+func StatusUnauthorized(w http.ResponseWriter) {
+	ErrorPageResponse := Models.ErrorPageResponse{
+		Code: 401,
+		Text: "Oops 🫢! You have to sign in first!",
+	}
+	w.WriteHeader(http.StatusUnauthorized)
+	RenderTemplate(w, "error", ErrorPageResponse)
+}
+
 func StatusInternalServerError(w http.ResponseWriter) {
 	ErrorPageResponse := Models.ErrorPageResponse{
 		Code: 500,
@@ -278,8 +287,7 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	userSession, auth := IsAuthenticated(r)
 
 	if !auth {
-		fmt.Fprintf(w, "<script>alert('Woops! you have to sign in first.')</script>")
-		http.Redirect(w, r, "/", http.StatusUnauthorized)
+		StatusUnauthorized(w)
 		return
 	}
 
@@ -288,6 +296,13 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		content := r.FormValue("content")
 		title := r.FormValue("title")
 		categories := r.Form["category-select"]
+
+		url := "/createpost"
+
+		if OnlySpace(title) || OnlySpace(content) {
+			http.Redirect(w, r, url, http.StatusSeeOther)
+			return
+		}
 
 		for _, user := range users {
 			if user.Username == userSession.Username {
@@ -325,8 +340,7 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 	userSession, auth := IsAuthenticated(r)
 
 	if !auth {
-		fmt.Fprintf(w, "<script>alert('Woops! you have to sign in first.')</script>")
-		http.Redirect(w, r, "/", http.StatusUnauthorized)
+		StatusUnauthorized(w)
 		return
 	}
 
@@ -341,12 +355,19 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
+		url := "/postdetails?postid=" + post_ID
+
+		if OnlySpace(content) {
+			http.Redirect(w, r, url, http.StatusSeeOther)
+			return
+		}
+
 		for _, user := range users {
 			if user.Username == userSession.Username {
 				CreateComment(postID, user.ID, content)
 			}
 		}
-		url := "/postdetails?postid=" + post_ID
+
 		http.Redirect(w, r, url, http.StatusSeeOther)
 		return
 	}
@@ -394,8 +415,7 @@ func FilterCategoryHandler(w http.ResponseWriter, r *http.Request) {
 func LikePostHandler(w http.ResponseWriter, r *http.Request) {
 	userSession, authSession := IsAuthenticated(r)
 	if !authSession {
-		fmt.Fprintf(w, "<script>alert('Woops! you have to sign in first.')</script>")
-		http.Redirect(w, r, "/", http.StatusUnauthorized)
+		StatusUnauthorized(w)
 		return
 	}
 
@@ -423,8 +443,7 @@ func LikePostHandler(w http.ResponseWriter, r *http.Request) {
 func DislikePostHandler(w http.ResponseWriter, r *http.Request) {
 	userSession, authSession := IsAuthenticated(r)
 	if !authSession {
-		fmt.Fprintf(w, "<script>alert('Woops! you have to sign in first.')</script>")
-		http.Redirect(w, r, "/", http.StatusUnauthorized)
+		StatusUnauthorized(w)
 		return
 	}
 

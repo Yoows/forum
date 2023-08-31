@@ -330,3 +330,10 @@ body {
     position: inherit;
   }
 }
+
+@media (max-width: 900px) {
+  .left-column {
+    margin-top: 300px; 
+    margin-bottom: 50px; 
+  }
+}

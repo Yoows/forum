@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 	"time"
+	"unicode"
 
 	Models "forum/models"
 )
@@ -39,4 +40,13 @@ func IsAuthenticated(r *http.Request) (Models.Session, bool) {
 		}
 	}
 	return Models.Session{}, false
+}
+
+func OnlySpace(s string) bool {
+	for _, v := range s {
+		if !unicode.IsSpace(v) {
+			return false
+		}
+	}
+	return true
 }

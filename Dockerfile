@@ -1,16 +1,13 @@
-FROM golang:alpine
+FROM golang:1.20-alpine3.18
 
 LABEL MAINTAINER: "niangpmaxgatte@gmail.com, ivan,ndiayetapha7@gmail.com, oulam, djibsow " 
 
-WORKDIR /app
-COPY . /app
+RUN mkdir /app
 
-RUN go build -o serveur .
-
-RUN apk update && apk add bash && apk add tree \
-	rm -rf /var/cache/apk/* /tmp/*
-RUN apk add --no-cache gcc musl-dev 
+RUN apk update && apk add bash && apk add tree
+RUN apk add --no-cache gcc musl-dev
 ADD . /app
-EXPOSE 8080
+WORKDIR /app
+RUN go build -o forum
 
-CMD ["./serveur"]
+CMD ["./forum"]
