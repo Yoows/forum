@@ -117,13 +117,14 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 	} else {
 		sessionModel = Models.Session{}
 	}
-
+	topUsers := GetUsersWithMostLikes()
 	htmlResponse := Models.HtmlResponse{
 		Session:    sessionModel,
 		Data:       data,
 		Categories: categories,
 		TotalPages: totalPages,
 		IdUser:     idUsername,
+		TopUser:    topUsers,
 	}
 
 	RenderTemplate(w, "index", htmlResponse)

@@ -2,6 +2,7 @@ package Tools
 
 import (
 	"database/sql"
+	Models "forum/models"
 )
 
 func LikePost(postID, userID int) {
@@ -101,4 +102,32 @@ func GetDislikesFromPost(postID int) int {
 		HandleError(err, "GetLikeFromPost")
 	}
 	return Likes
+}
+
+func GetUsersWithMostLikes() []Models.LikeUser {
+	var users []Models.LikeUser
+	db := OpenDB()
+	defer db.Close()
+	rows, err := db.Query(`
+		SELECT id_user, COUNT(*) AS like_count, users.username 
+		FROM post_likes 
+		NATURAL JOIN users
+		WHERE like_type = 1 
+		GROUP BY id_user
+		ORDER BY like_count DESC LIMIT 4;
+	`)
+	if err != nil {
+		HandleError(err, "Handle Post_likes errors ")
+		return users
+	}
+	for rows.Next() {
+		var user Models.LikeUser
+		err := rows.Scan(&user.UserId, &user.LikesCount, &user.Username)
+		if err != nil {
+			return users
+		}
+		users = append(users, user)
+	}
+	defer rows.Close()
+	return users
 }
