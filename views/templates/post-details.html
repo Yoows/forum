@@ -53,7 +53,7 @@
             </p>
           </div>
         </div>
-        <form class="comment-form" action="/createcomment" method="post">
+        <form class="comment-form" action="/createcomment?postid={{.Data.ID}}" method="post">
           <input type="hidden" name="postid" value="" />
           <input class="comment-input" type="text" name="comment" placeholder="Add a comment..." />
           <button class="comment-submit" type="submit"><i class="fas fa-comment"></i></button>

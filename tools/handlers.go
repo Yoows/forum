@@ -266,8 +266,9 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	userSession, auth := IsAuthenticated(r)
 
 	if !auth {
-		fmt.Fprintf(w, "<script>alert('Woops! To be allowed to create a post you have to log in.')</script>")
-		http.Redirect(w, r, "/", http.StatusUnauthorized)
+		fmt.Fprintf(w, "<script>alert('Woops! you have to sign in first.')</script>")
+		w.WriteHeader(http.StatusUnauthorized)
+		RenderTemplate(w, "signin", nil)
 		return
 	}
 
@@ -314,14 +315,15 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 
 	if !auth {
 		fmt.Fprintf(w, "<script>alert('Woops! To be allowed to comment you have to log in.')</script>")
-		http.Redirect(w, r, "/", http.StatusUnauthorized)
+		w.WriteHeader(http.StatusUnauthorized)
+		RenderTemplate(w, "signin", nil)
 		return
 	}
 
 	if r.Method == http.MethodPost {
 		users := GetUsers()
 
-		content := r.FormValue("content")
+		content := r.FormValue("comment")
 		post_ID := r.URL.Query().Get("postid")
 		postID, err := strconv.Atoi(post_ID)
 		if err != nil {
@@ -334,8 +336,8 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 				CreateComment(postID, user.ID, content)
 			}
 		}
-
-		http.Redirect(w, r, "/", http.StatusSeeOther)
+		url := "/postdetails?postid=" + post_ID
+		http.Redirect(w, r, url, http.StatusSeeOther)
 		return
 	}
 
@@ -382,7 +384,9 @@ func FilterCategoryHandler(w http.ResponseWriter, r *http.Request) {
 func LikePostHandler(w http.ResponseWriter, r *http.Request) {
 	userSession, authSession := IsAuthenticated(r)
 	if !authSession {
-		fmt.Fprintf(w, "<script>Oops ! You must be logged in first !</script>")
+		fmt.Fprintf(w, "<script>alert('Woops! you have to sign in first.')</script>")
+		w.WriteHeader(http.StatusUnauthorized)
+		RenderTemplate(w, "signin", nil)
 		return
 	}
 
@@ -410,7 +414,9 @@ func LikePostHandler(w http.ResponseWriter, r *http.Request) {
 func DislikePostHandler(w http.ResponseWriter, r *http.Request) {
 	userSession, authSession := IsAuthenticated(r)
 	if !authSession {
-		fmt.Fprintf(w, "<script>Oops ! You must be logged in first !</script>")
+		fmt.Fprintf(w, "<script>alert('Woops! you have to sign in first.')</script>")
+		w.WriteHeader(http.StatusUnauthorized)
+		RenderTemplate(w, "signin", nil)
 		return
 	}
 
