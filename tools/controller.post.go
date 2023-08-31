@@ -135,7 +135,7 @@ func GetPostsByUUIDs(pageNum int, uuids []string) ([]Models.PostAndStuff, []int,
 	db := OpenDB()
 	defer db.Close()
 
-	perPage := 5
+	perPage := 100
 	offset := (pageNum - 1) * perPage
 
 	// Fetch all comments for all posts
@@ -233,7 +233,7 @@ func GetPostsByUserID(pageNum int, userID int) (postandstuff []Models.PostAndStu
 		return nil, nil, err
 	}
 
-	perPage := 5
+	perPage := 100
 	totalPages := int(math.Ceil(float64(totalPosts) / float64(perPage)))
 
 	for i := 1; i <= totalPages; i++ {
@@ -309,7 +309,7 @@ func GetPostsLikedByUserID(pageNum int, userID int) (postandstuff []Models.PostA
 		return nil, nil, err
 	}
 
-	perPage := 5
+	perPage := 100
 	totalPages := int(math.Ceil(float64(totalPosts) / float64(perPage)))
 
 	for i := 1; i <= totalPages; i++ {

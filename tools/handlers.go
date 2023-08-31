@@ -492,11 +492,6 @@ func FilterPostsByLikedPostsHandler(w http.ResponseWriter, r *http.Request) {
 	RenderTemplate(w, "index", HtmlResponse)
 }
 
-func NotFoundHandler(w http.ResponseWriter, r *http.Request) {
-	w.WriteHeader(http.StatusNotFound)
-	fmt.Fprintf(w, "404 - Page not found")
-}
-
 func PostDetailHandler(w http.ResponseWriter, r *http.Request) {
 	userSession, _ := IsAuthenticated(r)
 
