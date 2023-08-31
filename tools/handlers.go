@@ -470,6 +470,11 @@ func DislikePostHandler(w http.ResponseWriter, r *http.Request) {
 func FilterPostsByYourPostsHandler(w http.ResponseWriter, r *http.Request) {
 	userSession, auth := IsAuthenticated(r)
 
+	if !auth {
+		StatusUnauthorized(w)
+		return
+	}
+
 	idUsername := GetIDUserFromSession(userSession)
 
 	var posts []Models.PostAndStuff
@@ -498,6 +503,11 @@ func FilterPostsByYourPostsHandler(w http.ResponseWriter, r *http.Request) {
 
 func FilterPostsByLikedPostsHandler(w http.ResponseWriter, r *http.Request) {
 	userSession, auth := IsAuthenticated(r)
+
+	if !auth {
+		StatusUnauthorized(w)
+		return
+	}
 
 	idUsername := GetIDUserFromSession(userSession)
 
