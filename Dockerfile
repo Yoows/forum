@@ -4,7 +4,7 @@ LABEL MAINTAINER: "niangpmaxgatte@gmail.com, ivan,ndiayetapha7@gmail.com, oulam,
 
 RUN mkdir /app
 
-RUN apk update && apk add bash && add tree
+RUN apk update && apk add bash && apk add tree
 RUN apk add --no-cache gcc musl-dev
 ADD . /app
 WORKDIR /app
