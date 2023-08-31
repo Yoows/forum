@@ -218,7 +218,7 @@ func GetUUIDsByCategoryID(categoryID int) ([]string, error) {
 	return uuids, nil
 }
 
-func GetPostsByUserID(pageNum int, userID int) (postandstuff []Models.PostAndStuff, pages []int, err error) {
+func GetPostsByUserID(userID int) (postandstuff []Models.PostAndStuff, pages []int, err error) {
 	db := OpenDB()
 	defer db.Close()
 
@@ -238,16 +238,13 @@ func GetPostsByUserID(pageNum int, userID int) (postandstuff []Models.PostAndStu
 		pages = append(pages, i)
 	}
 
-	offset := 1
-
 	rows, err := db.Query(`
         SELECT p.id_post, p.post_title, p.post_content, u.username, u.email, p.uuid_post_categories, p.time
         FROM posts p
         INNER JOIN users u ON p.id_user = u.id_user
         WHERE p.id_user = ?
         ORDER BY p.time DESC
-        OFFSET ?
-    `, userID, offset)
+    `, userID)
 	if err != nil {
 		return nil, pages, err
 	}
