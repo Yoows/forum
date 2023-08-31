@@ -111,6 +111,10 @@ body {
   color: #0074d9;
 }
 
+.time-ago {
+  color: #0074d9;
+}
+
 .postCategory {
   font-family: "Courier New", Courier, monospace;
   font-style: italic;
