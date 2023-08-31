@@ -473,7 +473,7 @@ func FilterPostsByYourPostsHandler(w http.ResponseWriter, r *http.Request) {
 	idUsername := GetIDUserFromSession(userSession)
 
 	var posts []Models.PostAndStuff
-	posts, pages, err := GetPostsByUserID(1, idUsername)
+	posts, pages, err := GetPostsByUserID(idUsername)
 	if err != nil {
 		StatusInternalServerError(w)
 		return

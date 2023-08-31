@@ -135,8 +135,7 @@ func GetPostsByUUIDs(pageNum int, uuids []string) ([]Models.PostAndStuff, []int,
 	db := OpenDB()
 	defer db.Close()
 
-	perPage := 100
-	offset := (pageNum - 1) * perPage
+	offset := pageNum
 
 	// Fetch all comments for all posts
 	commentQuery := `SELECT id_post, comment_content, username FROM comments NATURAL JOIN users`
@@ -164,9 +163,9 @@ func GetPostsByUUIDs(pageNum int, uuids []string) ([]Models.PostAndStuff, []int,
             INNER JOIN users u ON p.id_user = u.id_user
             WHERE p.uuid_post_categories = ?
             ORDER BY p.time DESC
-			LIMIT ? OFFSET ?
+			OFFSET ?
         `
-		rows, err := db.Query(postQuery, uuid, perPage, offset)
+		rows, err := db.Query(postQuery, uuid, offset)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -187,7 +186,7 @@ func GetPostsByUUIDs(pageNum int, uuids []string) ([]Models.PostAndStuff, []int,
 		}
 	}
 
-	totalPages := (len(posts) + perPage - 1) / perPage
+	totalPages := 1
 	pages := make([]int, totalPages)
 	for i := range pages {
 		pages[i] = i + 1
@@ -219,7 +218,7 @@ func GetUUIDsByCategoryID(categoryID int) ([]string, error) {
 	return uuids, nil
 }
 
-func GetPostsByUserID(pageNum int, userID int) (postandstuff []Models.PostAndStuff, pages []int, err error) {
+func GetPostsByUserID(userID int) (postandstuff []Models.PostAndStuff, pages []int, err error) {
 	db := OpenDB()
 	defer db.Close()
 
@@ -233,14 +232,11 @@ func GetPostsByUserID(pageNum int, userID int) (postandstuff []Models.PostAndStu
 		return nil, nil, err
 	}
 
-	perPage := 100
-	totalPages := int(math.Ceil(float64(totalPosts) / float64(perPage)))
+	totalPages := 1
 
 	for i := 1; i <= totalPages; i++ {
 		pages = append(pages, i)
 	}
-
-	offset := (pageNum - 1) * perPage
 
 	rows, err := db.Query(`
         SELECT p.id_post, p.post_title, p.post_content, u.username, u.email, p.uuid_post_categories, p.time
@@ -248,8 +244,7 @@ func GetPostsByUserID(pageNum int, userID int) (postandstuff []Models.PostAndStu
         INNER JOIN users u ON p.id_user = u.id_user
         WHERE p.id_user = ?
         ORDER BY p.time DESC
-        LIMIT ? OFFSET ?
-    `, userID, perPage, offset)
+    `, userID)
 	if err != nil {
 		return nil, pages, err
 	}
@@ -309,14 +304,13 @@ func GetPostsLikedByUserID(pageNum int, userID int) (postandstuff []Models.PostA
 		return nil, nil, err
 	}
 
-	perPage := 100
-	totalPages := int(math.Ceil(float64(totalPosts) / float64(perPage)))
+	totalPages := pageNum
 
 	for i := 1; i <= totalPages; i++ {
 		pages = append(pages, i)
 	}
 
-	offset := (pageNum - 1) * perPage
+	offset := 1
 
 	rows, err := db.Query(`
 		SELECT p.id_post, p.post_title, p.post_content, u.username, u.email, p.uuid_post_categories, p.time
@@ -325,8 +319,8 @@ func GetPostsLikedByUserID(pageNum int, userID int) (postandstuff []Models.PostA
 		INNER JOIN users u ON p.id_user = u.id_user
 		WHERE pl.id_user = ?
         ORDER BY p.time DESC
-        LIMIT ? OFFSET ?
-    `, userID, perPage, offset)
+        OFFSET ?
+    `, userID, offset)
 	if err != nil {
 		return nil, pages, err
 	}
