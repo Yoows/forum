@@ -341,12 +341,19 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
+		url := "/postdetails?postid=" + post_ID
+
+		if OnlySpace(content) {
+			http.Redirect(w, r, url, http.StatusSeeOther)
+			return
+		}
+
 		for _, user := range users {
 			if user.Username == userSession.Username {
 				CreateComment(postID, user.ID, content)
 			}
 		}
-		url := "/postdetails?postid=" + post_ID
+
 		http.Redirect(w, r, url, http.StatusSeeOther)
 		return
 	}
