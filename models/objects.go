@@ -59,9 +59,12 @@ type Comment struct {
 	Content string
 }
 type PostComments struct {
-	ID_Post  int
-	Content  string
-	Username string
+	ID_Post    int
+	ID_Comment int
+	Content    string
+	Username   string
+	Likes      int
+	Dislikes   int
 }
 
 // each session contains the username of the user and the time at which it expires

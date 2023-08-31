@@ -440,7 +440,8 @@ func LikePostHandler(w http.ResponseWriter, r *http.Request) {
 		LikePost(postID, userID)
 
 	}
-	http.Redirect(w, r, "/", http.StatusSeeOther)
+	url := "/postdetails?postid=" + post_id
+	http.Redirect(w, r, url, http.StatusSeeOther)
 }
 
 func DislikePostHandler(w http.ResponseWriter, r *http.Request) {
@@ -467,7 +468,8 @@ func DislikePostHandler(w http.ResponseWriter, r *http.Request) {
 		RemoveLike(postID, userID)
 		DislikePost(postID, userID)
 	}
-	http.Redirect(w, r, "/", http.StatusSeeOther)
+	url := "/postdetails?postid=" + post_id
+	http.Redirect(w, r, url, http.StatusSeeOther)
 }
 
 func FilterPostsByYourPostsHandler(w http.ResponseWriter, r *http.Request) {
@@ -571,6 +573,7 @@ func LikeCommentHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	comment_id := r.URL.Query().Get("comment_id")
+	post_id := r.URL.Query().Get("postid")
 	commentID, err := strconv.Atoi(comment_id)
 	if err != nil {
 		http.Error(w, "/", http.StatusBadRequest)
@@ -580,13 +583,13 @@ func LikeCommentHandler(w http.ResponseWriter, r *http.Request) {
 		RemoveLikeFromComment(commentID, userID)
 	} else {
 		LikeComment(commentID, userID)
-		fmt.Println("Hello")
 	}
 	if UserHasAlreadyDislikedComment(commentID, userID) {
 		RemoveDislikeFromComment(commentID, userID)
 		LikeComment(commentID, userID)
 	}
-	http.Redirect(w, r, "/", http.StatusSeeOther)
+	url := "/postdetails?postid=" + post_id
+	http.Redirect(w, r, url, http.StatusSeeOther)
 }
 
 func DislikeCommentHandler(w http.ResponseWriter, r *http.Request) {
@@ -596,6 +599,7 @@ func DislikeCommentHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	comment_id := r.URL.Query().Get("comment_id")
+	post_id := r.URL.Query().Get("postid")
 	commentID, err := strconv.Atoi(comment_id)
 	if err != nil {
 		http.Error(w, "/", http.StatusBadRequest)
@@ -610,5 +614,6 @@ func DislikeCommentHandler(w http.ResponseWriter, r *http.Request) {
 		RemoveLikeFromComment(commentID, userID)
 		DislikeComment(commentID, userID)
 	}
-	http.Redirect(w, r, "/", http.StatusSeeOther)
+	url := "/postdetails?postid=" + post_id
+	http.Redirect(w, r, url, http.StatusSeeOther)
 }

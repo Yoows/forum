@@ -59,7 +59,7 @@ func GetPostAndStuff(pageNum int) (postandstuff []Models.PostAndStuff, pages []i
 	}
 	defer rows.Close()
 
-	rowsComment, err := db.Query(`SELECT id_post, comment_content, username FROM comments NATURAL JOIN users`)
+	rowsComment, err := db.Query(`SELECT id_post, id_comment, comment_content, username FROM comments NATURAL JOIN users`)
 	if err != nil {
 		return nil, pages, err
 	}
@@ -68,10 +68,12 @@ func GetPostAndStuff(pageNum int) (postandstuff []Models.PostAndStuff, pages []i
 	var comments []Models.PostComments
 	for rowsComment.Next() {
 		var comment Models.PostComments
-		err := rowsComment.Scan(&comment.ID_Post, &comment.Content, &comment.Username)
+		err := rowsComment.Scan(&comment.ID_Post, &comment.ID_Comment, &comment.Content, &comment.Username)
 		if err != nil {
 			return nil, pages, err
 		}
+		comment.Likes = GetLikesFromComment(comment.ID_Comment)
+		comment.Dislikes = GetDislikesFromComment(comment.ID_Comment)
 		comments = append(comments, comment)
 	}
 
@@ -138,7 +140,7 @@ func GetPostsByUUIDs(pageNum int, uuids []string) ([]Models.PostAndStuff, []int,
 	offset := pageNum
 
 	// Fetch all comments for all posts
-	commentQuery := `SELECT id_post, comment_content, username FROM comments NATURAL JOIN users`
+	commentQuery := `SELECT id_post, id_comment, comment_content, username FROM comments NATURAL JOIN users`
 	rowsComment, err := db.Query(commentQuery)
 	if err != nil {
 		return nil, nil, err
@@ -148,10 +150,12 @@ func GetPostsByUUIDs(pageNum int, uuids []string) ([]Models.PostAndStuff, []int,
 	commentsByPost := make(map[int][]Models.PostComments)
 	for rowsComment.Next() {
 		var comment Models.PostComments
-		err := rowsComment.Scan(&comment.ID_Post, &comment.Content, &comment.Username)
+		err := rowsComment.Scan(&comment.ID_Post, &comment.ID_Comment, &comment.Content, &comment.Username)
 		if err != nil {
 			return nil, nil, err
 		}
+		comment.Likes = GetLikesFromComment(comment.ID_Comment)
+		comment.Dislikes = GetDislikesFromComment(comment.ID_Comment)
 		commentsByPost[comment.ID_Post] = append(commentsByPost[comment.ID_Post], comment)
 	}
 
@@ -250,7 +254,7 @@ func GetPostsByUserID(userID int) (postandstuff []Models.PostAndStuff, pages []i
 	}
 	defer rows.Close()
 
-	rowsComment, err := db.Query(`SELECT id_post, comment_content, username FROM comments NATURAL JOIN users`)
+	rowsComment, err := db.Query(`SELECT id_post, id_comment, comment_content, username FROM comments NATURAL JOIN users`)
 	if err != nil {
 		return nil, pages, err
 	}
@@ -259,10 +263,12 @@ func GetPostsByUserID(userID int) (postandstuff []Models.PostAndStuff, pages []i
 	var comments []Models.PostComments
 	for rowsComment.Next() {
 		var comment Models.PostComments
-		err := rowsComment.Scan(&comment.ID_Post, &comment.Content, &comment.Username)
+		err := rowsComment.Scan(&comment.ID_Post, &comment.ID_Comment, &comment.Content, &comment.Username)
 		if err != nil {
 			return nil, pages, err
 		}
+		comment.Likes = GetLikesFromComment(comment.ID_Comment)
+		comment.Dislikes = GetDislikesFromComment(comment.ID_Comment)
 		comments = append(comments, comment)
 	}
 
@@ -317,7 +323,7 @@ func GetPostsLikedByUserID(userID int) (postandstuff []Models.PostAndStuff, page
 	}
 	defer rows.Close()
 
-	rowsComment, err := db.Query(`SELECT id_post, comment_content, username FROM comments NATURAL JOIN users`)
+	rowsComment, err := db.Query(`SELECT id_post, id_comment, comment_content, username FROM comments NATURAL JOIN users`)
 	if err != nil {
 		return nil, pages, err
 	}
@@ -326,10 +332,12 @@ func GetPostsLikedByUserID(userID int) (postandstuff []Models.PostAndStuff, page
 	var comments []Models.PostComments
 	for rowsComment.Next() {
 		var comment Models.PostComments
-		err := rowsComment.Scan(&comment.ID_Post, &comment.Content, &comment.Username)
+		err := rowsComment.Scan(&comment.ID_Post, &comment.ID_Comment, &comment.Content, &comment.Username)
 		if err != nil {
 			return nil, pages, err
 		}
+		comment.Likes = GetLikesFromComment(comment.ID_Comment)
+		comment.Dislikes = GetDislikesFromComment(comment.ID_Comment)
 		comments = append(comments, comment)
 	}
 
@@ -366,7 +374,7 @@ func GetPostsByID(pageNum int, postID int) (Models.PostAndStuff, []int, error) {
 	offset := (pageNum - 1) * perPage
 
 	// Fetch all comments for all posts
-	commentQuery := `SELECT id_post, comment_content, username FROM comments NATURAL JOIN users`
+	commentQuery := `SELECT id_post, id_comment, comment_content, username FROM comments NATURAL JOIN users`
 	rowsComment, err := db.Query(commentQuery)
 	if err != nil {
 		return post, nil, err
@@ -376,10 +384,12 @@ func GetPostsByID(pageNum int, postID int) (Models.PostAndStuff, []int, error) {
 	commentsByPost := make(map[int][]Models.PostComments)
 	for rowsComment.Next() {
 		var comment Models.PostComments
-		err := rowsComment.Scan(&comment.ID_Post, &comment.Content, &comment.Username)
+		err := rowsComment.Scan(&comment.ID_Post, &comment.ID_Comment, &comment.Content, &comment.Username)
 		if err != nil {
 			return post, nil, err
 		}
+		comment.Likes = GetLikesFromComment(comment.ID_Comment)
+		comment.Dislikes = GetDislikesFromComment(comment.ID_Comment)
 		commentsByPost[comment.ID_Post] = append(commentsByPost[comment.ID_Post], comment)
 	}
 

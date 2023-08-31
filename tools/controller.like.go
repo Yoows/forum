@@ -110,11 +110,11 @@ func GetUsersWithMostLikes() []Models.LikeUser {
 	db := OpenDB()
 	defer db.Close()
 	rows, err := db.Query(`
-		SELECT id_user, COUNT(*) AS like_count, users.username 
-		FROM post_likes 
-		NATURAL JOIN users
+		SELECT p.id_user, COUNT(*) AS like_count, u.username  FROM posts p
+		JOIN post_likes pl ON p.id_post = pl.id_post
+		JOIN users u ON p.id_user = u.id_user
 		WHERE like_type = 1 
-		GROUP BY id_user
+		GROUP BY p.id_user
 		ORDER BY like_count DESC LIMIT 5;
 	`)
 	if err != nil {
