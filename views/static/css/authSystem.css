@@ -10,20 +10,10 @@
 body {
   width: 100%;
   min-height: 100vh;
-  background-color: #041421;
-  opacity: 1;
-  background-color: #041421;
-  opacity: 1;
-  background-image: linear-gradient(30deg, #0c242e 12%, transparent 12.5%, transparent 87%, #0c242e 87.5%, #0c242e),
-    linear-gradient(150deg, #0c242e 12%, transparent 12.5%, transparent 87%, #0c242e 87.5%, #0c242e),
-    linear-gradient(30deg, #0c242e 12%, transparent 12.5%, transparent 87%, #0c242e 87.5%, #0c242e),
-    linear-gradient(150deg, #0c242e 12%, transparent 12.5%, transparent 87%, #0c242e 87.5%, #0c242e),
-    linear-gradient(60deg, #0c242e77 25%, transparent 25.5%, transparent 75%, #0c242e77 75%, #0c242e77),
-    linear-gradient(60deg, #0c242e77 25%, transparent 25.5%, transparent 75%, #0c242e77 75%, #0c242e77);
-  background-size: 8px 14px;
-  background-position: 0 0, 0 0, 4px 7px, 4px 7px, 0 0, 4px 7px;
-  background-position: center;
-  background-size: cover;
+  opacity: 0.9;
+  background-image: radial-gradient(#0074d9 1.1px, transparent 1.1px), radial-gradient(#0074d9 1.1px, #f6f6f7 1.1px);
+  background-size: 44px 44px;
+  background-position: 0 0, 22px 22px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -33,8 +23,8 @@ body {
   width: 400px;
   min-height: 400px;
   background: #fff;
-  border-radius: 5px;
-  box-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+  border-radius: 10px;
+  box-shadow: 0 0 5px rgba(52, 52, 52, 0.3);
   padding: 40px 30px;
 }
 
@@ -44,62 +34,6 @@ body {
   font-size: 1.1rem;
   text-align: center;
   margin-bottom: 20px;
-  display: block;
-  text-transform: capitalize;
-}
-
-.container .login-social {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(50%, 1fr));
-  margin-bottom: 25px;
-}
-
-.container .login-social a {
-  padding: 12px;
-  margin: 10px;
-  border-radius: 3px;
-  box-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
-  text-decoration: none;
-  font-size: 1rem;
-  text-align: center;
-  color: #fff;
-  transition: 0.3s;
-}
-
-.container .login-social a i {
-  margin-right: 5px;
-}
-
-.container .login-social a.facebook {
-  background: #4267b2;
-}
-
-.container .login-social a.twitter {
-  background: #1da1f2;
-}
-
-.container .login-social a.google-plus {
-  background: #db4a39;
-}
-
-.container .login-social a.linkedin {
-  background: #0e76a8;
-}
-
-.container .login-social a.facebook:hover {
-  background: #3d5fa3;
-}
-
-.container .login-social a.twitter:hover {
-  background: #1991db;
-}
-
-.container .login-social a.google-plus:hover {
-  background: #ca4334;
-}
-
-.container .login-social a.linkedin:hover {
-  background: #0b5c81;
 }
 
 .container .login-email .input-group {
@@ -122,7 +56,7 @@ body {
 
 .container .login-email .input-group input:focus,
 .container .login-email .input-group input:valid {
-  border-color: cadetblue;
+  border-color: #0074d9;
 }
 
 .container .login-email .input-group .btn {
@@ -131,7 +65,7 @@ body {
   padding: 15px 20px;
   text-align: center;
   border: none;
-  background: #387c83;
+  background: #0074d9;
   outline: none;
   border-radius: 30px;
   font-size: 1.2rem;
@@ -141,8 +75,8 @@ body {
 }
 
 .container .login-email .input-group .btn:hover {
-  transform: translateY(-5px);
-  background: #002845;
+  transform: translateY(-3px);
+  background: #0065bd;
 }
 
 .login-register-text {
@@ -152,16 +86,18 @@ body {
 
 .login-register-text a {
   text-decoration: none;
-  color: #387c83;
+  color: #0074d9;
 }
 
 @media (max-width: 430px) {
   .container {
     width: 300px;
   }
+
   .container .login-social {
     display: block;
   }
+
   .container .login-social a {
     display: block;
   }
