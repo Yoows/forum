@@ -10,11 +10,11 @@
       <!-- Ajoutez la classe de conteneur -->
       <div class="pagination">
         <!-- Votre pagination reste ici -->
-        <a href="#">&laquo;</a>
+        <!-- <a href="#">&laquo;</a> -->
         {{range $index := .TotalPages}}
         <a href="/?page={{$index}}" class="active">{{$index}}</a>
         {{end}}
-        <a href="#">&raquo;</a>
+        <!-- <a href="#">&raquo;</a> -->
       </div>
     </div>
   </body>

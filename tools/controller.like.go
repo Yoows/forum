@@ -2,6 +2,7 @@ package Tools
 
 import (
 	"database/sql"
+
 	Models "forum/models"
 )
 
@@ -114,7 +115,7 @@ func GetUsersWithMostLikes() []Models.LikeUser {
 		NATURAL JOIN users
 		WHERE like_type = 1 
 		GROUP BY id_user
-		ORDER BY like_count DESC LIMIT 4;
+		ORDER BY like_count DESC LIMIT 5;
 	`)
 	if err != nil {
 		HandleError(err, "Handle Post_likes errors ")

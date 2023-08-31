@@ -107,6 +107,17 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	data, totalPages, err := GetPostAndStuff(pageNum)
+
+	if pageNum > totalPages[len(totalPages)-1] || pageNum <= 0 {
+		ErrorPageResponse := Models.ErrorPageResponse{
+			Code: 404,
+			Text: "Oops 🫢! There is no post to comment here!",
+		}
+		w.WriteHeader(http.StatusNotFound)
+		RenderTemplate(w, "error", ErrorPageResponse)
+		return
+	}
+
 	if err != nil {
 		StatusBadRequest(w)
 		return
