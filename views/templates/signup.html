@@ -9,6 +9,12 @@
     <title>Forum registration</title>
   </head>
   <body>
+
+    <div class="nav">
+      {{if .Session.Token}} {{template "navbar_connected.html" .}} {{else}} {{template "navbar_disconnected.html" .}}
+      {{end}}
+    </div>
+
     <div class="container">
       <form action="" method="POST" class="login-email">
         <p class="login-text" style="font-size: 2rem; font-weight: 800">Registration</p>

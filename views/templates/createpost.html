@@ -7,6 +7,12 @@
     <title>Create Post</title>
   </head>
   <body>
+    
+    <div class="nav">
+      {{if .Session.Token}} {{template "navbar_connected.html" .}} {{else}} {{template "navbar_disconnected.html" .}}
+      {{end}}
+    </div>
+
     <div class="form-container">
       <form id="post-form" action="" method="post">
         <label for="title">Post Title</label>

@@ -19,6 +19,19 @@ body {
   align-items: center;
 }
 
+nav {
+  background: #f9f9f9;
+  padding: 16px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
 .container {
   width: 400px;
   min-height: 400px;

@@ -9,6 +9,19 @@ body {
   background-color: #f5f5f5;
 }
 
+nav {
+  background: #f9f9f9;
+  padding: 16px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
 .form-container {
   background-color: white;
   border-radius: 8px;
