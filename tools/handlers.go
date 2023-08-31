@@ -289,6 +289,13 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		title := r.FormValue("title")
 		categories := r.Form["category-select"]
 
+		url := "/createpost"
+
+		if OnlySpace(title) || OnlySpace(content) {
+			http.Redirect(w, r, url, http.StatusSeeOther)
+			return
+		}
+
 		for _, user := range users {
 			if user.Username == userSession.Username {
 
