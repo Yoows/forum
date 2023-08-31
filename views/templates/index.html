@@ -63,12 +63,14 @@
           <a class="create" href="#">Top users</a>
         </div>
         <div class="card2">
+          {{range .TopUser}}
           <div class="username">
             <img class="person-image" src="assets/img.jpg" alt="Image" />
-            <h3 class="person-name">Yoows</h3>
-            <span class="likes">11.5k</span>
+            <h3 class="person-name">{{.Username}}</h3>
+            <span class="likes">{{.LikesCount}}</span>
           </div>
           <br />
+          {{end}}
         </div>
       </div>
     </div>
@@ -76,5 +78,4 @@
     <div class="footer">{{template "footer.html" .}}</div>
     <script src="/js/updateRelativeTime.js"></script>
   </body>
-
 </html>

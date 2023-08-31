@@ -43,7 +43,11 @@ type PostAndStuff struct {
 	Likes           int
 	Dislikes        int
 }
-
+type LikeUser struct {
+	UserId     int
+	LikesCount int
+	Username   string
+}
 type Category struct {
 	ID      int
 	Content string
@@ -74,6 +78,7 @@ type HtmlResponse struct {
 	Users      []User
 	TotalPages []int
 	IdUser     int
+	TopUser    []LikeUser
 }
 
 type ErrorPageResponse struct {
