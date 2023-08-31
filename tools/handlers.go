@@ -502,7 +502,7 @@ func FilterPostsByLikedPostsHandler(w http.ResponseWriter, r *http.Request) {
 	idUsername := GetIDUserFromSession(userSession)
 
 	var posts []Models.PostAndStuff
-	posts, pages, err := GetPostsLikedByUserID(1, idUsername)
+	posts, pages, err := GetPostsLikedByUserID(idUsername)
 	if err != nil {
 		StatusInternalServerError(w)
 		return

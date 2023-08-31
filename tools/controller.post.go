@@ -290,7 +290,7 @@ func GetPostsByUserID(userID int) (postandstuff []Models.PostAndStuff, pages []i
 	return posts, pages, nil
 }
 
-func GetPostsLikedByUserID(pageNum int, userID int) (postandstuff []Models.PostAndStuff, pages []int, err error) {
+func GetPostsLikedByUserID(userID int) (postandstuff []Models.PostAndStuff, pages []int, err error) {
 	db := OpenDB()
 	defer db.Close()
 
@@ -304,14 +304,6 @@ func GetPostsLikedByUserID(pageNum int, userID int) (postandstuff []Models.PostA
 		return nil, nil, err
 	}
 
-	totalPages := pageNum
-
-	for i := 1; i <= totalPages; i++ {
-		pages = append(pages, i)
-	}
-
-	offset := 1
-
 	rows, err := db.Query(`
 		SELECT p.id_post, p.post_title, p.post_content, u.username, u.email, p.uuid_post_categories, p.time
 		FROM posts p
@@ -319,8 +311,7 @@ func GetPostsLikedByUserID(pageNum int, userID int) (postandstuff []Models.PostA
 		INNER JOIN users u ON p.id_user = u.id_user
 		WHERE pl.id_user = ?
         ORDER BY p.time DESC
-        OFFSET ?
-    `, userID, offset)
+    `, userID)
 	if err != nil {
 		return nil, pages, err
 	}
@@ -363,7 +354,7 @@ func GetPostsLikedByUserID(pageNum int, userID int) (postandstuff []Models.PostA
 		posts = append(posts, post)
 	}
 
-	return posts, pages, nil
+	return posts, []int{1}, nil
 }
 
 func GetPostsByID(pageNum int, postID int) (Models.PostAndStuff, []int, error) {
