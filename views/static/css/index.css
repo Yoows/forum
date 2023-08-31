@@ -10,7 +10,7 @@ body {
 
 .container {
   width: 95%;
-  margin: 100px auto 0;
+  margin: 100px auto;
   box-sizing: border-box;
   display: flex;
 }
@@ -223,28 +223,10 @@ body {
   font-size: 1.1em;
 }
 
-/* OLD COMMENT VERSION ------------------------------------- */
-
-/* .comment-link {
-  width: 65%;
-  height: 90%;
-  border: 1px solid black;
-  border-radius: 50px;
-  display: flex;
-  text-align: right;
-}
-
-.comment-link form {
-  text-align: left;
-  margin: 10px 0 0 20px;
-} */
-/* -------------------------------------------------------- */
-
-
 .right-column {
   width: 20%;
   border-radius: 10px;
-  right: 0;
+  right: 20px;
   margin-top: 30px;
   box-sizing: border-box;   
   font-family: Arial, sans-serif;
