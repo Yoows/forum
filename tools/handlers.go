@@ -279,8 +279,7 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 
 	if !auth {
 		fmt.Fprintf(w, "<script>alert('Woops! you have to sign in first.')</script>")
-		w.WriteHeader(http.StatusUnauthorized)
-		RenderTemplate(w, "signin", nil)
+		http.Redirect(w, r, "/", http.StatusUnauthorized)
 		return
 	}
 
@@ -326,9 +325,8 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 	userSession, auth := IsAuthenticated(r)
 
 	if !auth {
-		fmt.Fprintf(w, "<script>alert('Woops! To be allowed to comment you have to log in.')</script>")
-		w.WriteHeader(http.StatusUnauthorized)
-		RenderTemplate(w, "signin", nil)
+		fmt.Fprintf(w, "<script>alert('Woops! you have to sign in first.')</script>")
+		http.Redirect(w, r, "/", http.StatusUnauthorized)
 		return
 	}
 
@@ -397,8 +395,7 @@ func LikePostHandler(w http.ResponseWriter, r *http.Request) {
 	userSession, authSession := IsAuthenticated(r)
 	if !authSession {
 		fmt.Fprintf(w, "<script>alert('Woops! you have to sign in first.')</script>")
-		w.WriteHeader(http.StatusUnauthorized)
-		RenderTemplate(w, "signin", nil)
+		http.Redirect(w, r, "/", http.StatusUnauthorized)
 		return
 	}
 
@@ -427,8 +424,7 @@ func DislikePostHandler(w http.ResponseWriter, r *http.Request) {
 	userSession, authSession := IsAuthenticated(r)
 	if !authSession {
 		fmt.Fprintf(w, "<script>alert('Woops! you have to sign in first.')</script>")
-		w.WriteHeader(http.StatusUnauthorized)
-		RenderTemplate(w, "signin", nil)
+		http.Redirect(w, r, "/", http.StatusUnauthorized)
 		return
 	}
 
