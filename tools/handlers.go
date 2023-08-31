@@ -43,6 +43,7 @@ func MiddlewareError(path string, handler http.HandlerFunc) http.HandlerFunc {
 		defer func() {
 			if r := recover(); r != nil {
 				StatusInternalServerError(w)
+				return
 			}
 		}()
 

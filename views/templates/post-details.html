@@ -62,12 +62,8 @@
           <h3>Comments:</h3>
           {{range $comment := .Data.Comments}}
           <!-- <div class="comment"> -->
-            <p><b>{{$comment.Username}}: </b>{{$comment.Content}}</p> 
-            <!-- <p class="like-dislike">
-              <a href="#"> <i class="material-icons">thumb_up</i></a> {{.Data.Likes}}
-              <a href="#"> <i class="dislike material-icons">thumb_down</i></a> {{.Data.Dislikes}}
-            </p> --> 
-          <!-- </div> -->
+          <p><b>{{$comment.Username}}: </b>{{$comment.Content}}</p>
+
           {{end}}
         </div>
       </div>
