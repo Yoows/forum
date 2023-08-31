@@ -27,16 +27,21 @@ body {
 }
 
 .left-column h2 {
+    font-family: "Poppins", sans-serif;
+    font-weight: bold;
+    font-size: 1.7em;
     text-align: center;
-    margin: 20px 0 10px;
-}
-
-.left-column p {
+    margin: 30px 0 20px;
+  }
+  
+  .left-column p {
+    font-family: "Poppins", sans-serif;
+    font-size: 20px;
+    line-height: 25px;
     width: 90%;
-    margin: 0 auto;
+    margin: 0 auto 20px;
     text-align: justify;
-}
-
+  }
 .create1 {
     height: 55px;
     color: #0074d9;
@@ -117,6 +122,7 @@ body {
 }
 
 .title {
+    font-family: "Poppins", sans-serif;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -124,6 +130,7 @@ body {
 }
 
 .postContent {
+    font-family: "Poppins", sans-serif;
     width: 90%;
     margin: 0 auto 20px;
     font-size: 1.2em;
@@ -255,7 +262,7 @@ body {
 }
 
 .username {
-    background-color: #f5f5f5;
+    background-color: #f8f8f8;
     width: 100%;
     padding: 5px;
     display: flex;

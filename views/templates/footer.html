@@ -3,19 +3,18 @@
   <head>
     <link rel="stylesheet" href="/css/footer.css" />
     <link rel="stylesheet" href="/css/pagination.css" />
-    <!-- Assurez-vous d'inclure le lien vers votre fichier CSS modifié -->
   </head>
+
   <body>
+
     <div class="pagination-container">
-      <!-- Ajoutez la classe de conteneur -->
-      <div class="pagination">
-        <!-- Votre pagination reste ici -->
-        <!-- <a href="#">&laquo;</a> -->
+      <div class="pagination"> 
         {{range $index := .TotalPages}}
         <a href="/?page={{$index}}" class="active">{{$index}}</a>
         {{end}}
-        <!-- <a href="#">&raquo;</a> -->
       </div>
     </div>
+    
   </body>
+
 </html>

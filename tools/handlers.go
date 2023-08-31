@@ -521,11 +521,13 @@ func PostDetailHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	topUsers := GetUsersWithMostLikes()
 	HtmlResponse := Models.HtmlResponse{
 		Session:    userSession,
 		Data:       posts,
 		TotalPages: pages,
 		Categories: GetCategories(),
+		TopUser:    topUsers,
 	}
 	RenderTemplate(w, "post-details", HtmlResponse)
 }
