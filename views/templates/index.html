@@ -30,7 +30,9 @@
         </div>
       </div>
       <div class="posts">
-        {{range .Data}}
+        {{if not .Data}}
+        <p>No posts here.</p>
+        {{else}} {{range .Data}}
         <div class="card">
           <div class="top-section">
             <div class="poster-info">
@@ -55,7 +57,7 @@
             <a href="/postdetails?postid={{.ID}}" class="more-details">See more</a>
           </div>
         </div>
-        {{end}}
+        {{end}} {{end}}
       </div>
 
       <div class="right-column">

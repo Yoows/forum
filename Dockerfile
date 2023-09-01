@@ -1,6 +1,6 @@
 FROM golang:1.20-alpine3.18
 
-LABEL MAINTAINER: "niangpmaxgatte@gmail.com, ivan,ndiayetapha7@gmail.com, oulam, djibsow " 
+LABEL MAINTAINER: "magniang, iyossang, moustapndiaye, oulam, djibsow " 
 
 RUN mkdir /app
 

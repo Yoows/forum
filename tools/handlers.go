@@ -161,9 +161,11 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 		password := r.FormValue("password")
 
 		user, ok := CheckCredentials(email, password)
+
 		if !ok {
-			fmt.Fprintf(w, "<script>alert('Woops! Email Or password is incorrect.')</script>")
 			w.WriteHeader(http.StatusUnauthorized)
+			fmt.Fprintf(w, "<script>alert('Woops! Email Or password is incorrect.')</script>")
+			RenderTemplate(w, "signin", nil)
 			return
 		}
 
@@ -295,17 +297,22 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		StatusUnauthorized(w)
 		return
 	}
-
+	categories := GetCategories()
 	if r.Method == http.MethodPost {
 		users := GetUsers()
 		content := r.FormValue("content")
 		title := r.FormValue("title")
-		categories := r.Form["category-select"]
+		categories_form := r.Form["category-select"]
 
-		url := "/createpost"
+		if OnlySpace(title) || OnlySpace(content) || len(categories_form) == 0 {
+			w.WriteHeader(http.StatusBadRequest)
+			fmt.Fprintf(w, "<script>alert('Woops! Post title,content or category may be empty !')</script>")
 
-		if OnlySpace(title) || OnlySpace(content) {
-			http.Redirect(w, r, url, http.StatusSeeOther)
+			HtmlResponse := Models.HtmlResponse{
+				Session: userSession,
+				Data:    categories,
+			}
+			RenderTemplate(w, "createpost", HtmlResponse)
 			return
 		}
 
@@ -314,7 +321,7 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 
 				uuid_categories := uuid.Must(uuid.NewV4()).String()
 
-				for _, ID_Category := range categories {
+				for _, ID_Category := range categories_form {
 					ID, err := strconv.Atoi(ID_Category)
 					if err != nil {
 						StatusBadRequest(w)
@@ -332,7 +339,6 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	categories := GetCategories()
 	HtmlResponse := Models.HtmlResponse{
 		Session: userSession,
 		Data:    categories,
