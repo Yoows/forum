@@ -133,11 +133,9 @@ func GetCategoriesPost(uuid string) []string {
 	return categories
 }
 
-func GetPostsByUUIDs(pageNum int, uuids []string) ([]Models.PostAndStuff, []int, error) {
+func GetPostsByUUIDs(uuids []string) ([]Models.PostAndStuff, []int, error) {
 	db := OpenDB()
 	defer db.Close()
-
-	offset := pageNum
 
 	// Fetch all comments for all posts
 	commentQuery := `SELECT id_post, id_comment, comment_content, username FROM comments NATURAL JOIN users`
@@ -167,9 +165,8 @@ func GetPostsByUUIDs(pageNum int, uuids []string) ([]Models.PostAndStuff, []int,
             INNER JOIN users u ON p.id_user = u.id_user
             WHERE p.uuid_post_categories = ?
             ORDER BY p.time DESC
-			OFFSET ?
         `
-		rows, err := db.Query(postQuery, uuid, offset)
+		rows, err := db.Query(postQuery, uuid)
 		if err != nil {
 			return nil, nil, err
 		}

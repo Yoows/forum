@@ -3,6 +3,7 @@ package Tools
 import (
 	"fmt"
 	"html/template"
+	"log"
 	"net/http"
 	"strconv"
 	"time"
@@ -41,7 +42,8 @@ var Routes = []Models.Route{
 func MiddlewareError(path string, handler http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		defer func() {
-			if r := recover(); r != nil {
+			if err := recover(); err != nil {
+				log.Println(err)
 				StatusInternalServerError(w)
 				return
 			}
@@ -400,7 +402,7 @@ func FilterCategoryHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	posts, pages, err := GetPostsByUUIDs(1, uuids)
+	posts, pages, err := GetPostsByUUIDs(uuids)
 	if err != nil {
 		StatusInternalServerError(w)
 		return
