@@ -27,18 +27,18 @@ nav {
 
 .form-container {
   background-color: white;
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 20px;
   width: 80%;
-  max-width: 600px;
-  box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+  max-width: 800px;
+  box-shadow: 0px 0px 10px rgba(0, 116, 217, 0.8);
 }
 
 .form-field {
   width: 100%;
   padding: 10px;
   margin-bottom: 15px;
-  border: 1px solid #ccc;
+  border: 1px solid #0074d9;
   border-radius: 4px;
   box-sizing: border-box;
 }
@@ -56,6 +56,19 @@ nav {
   border-radius: 4px;
   cursor: pointer;
   font-size: 16px;
+}
+
+.category-select {
+  width: 300px;
+}
+
+.selectedcategorystyle {
+  height: 100px;
+  width: 561px;
+  color: aliceblue;
+  background-color: #385170;
+  font-weight: 14px;
+  border: none;
 }
 
 .input-group .btn {
@@ -78,15 +91,3 @@ nav {
   background: #0065bd;
 }
 
-.category-select {
-  width: 300px;
-}
-
-.selectedcategorystyle {
-  height: 100px;
-  width: 561px;
-  color: aliceblue;
-  background-color: #385170;
-  font-weight: 14px;
-  border: none;
-}
