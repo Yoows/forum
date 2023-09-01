@@ -567,9 +567,9 @@ func PostDetailHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func LikeCommentHandler(w http.ResponseWriter, r *http.Request) {
-	userSession, authSession := IsAuthenticated(r)
-	if !authSession {
-		fmt.Fprintf(w, "<script>Oops ! You must be logged in first !</script>")
+	userSession, auth := IsAuthenticated(r)
+	if !auth {
+		StatusUnauthorized(w)
 		return
 	}
 	comment_id := r.URL.Query().Get("comment_id")
@@ -593,9 +593,9 @@ func LikeCommentHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func DislikeCommentHandler(w http.ResponseWriter, r *http.Request) {
-	userSession, authSession := IsAuthenticated(r)
-	if !authSession {
-		fmt.Fprintf(w, "<script>Oops ! You must be logged in first !</script>")
+	userSession, auth := IsAuthenticated(r)
+	if !auth {
+		StatusUnauthorized(w)
 		return
 	}
 	comment_id := r.URL.Query().Get("comment_id")
