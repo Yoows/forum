@@ -1,5 +1,6 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
+
 body {
-  font-family: Arial, sans-serif;
   margin: 0;
   padding: 0;
   display: flex;
@@ -37,57 +38,92 @@ nav {
 .form-field {
   width: 100%;
   padding: 10px;
-  margin-bottom: 15px;
-  border: 1px solid #0074d9;
+  margin: 10px 0 20px;
+  border: 2px solid #0074d9;
   border-radius: 4px;
   box-sizing: border-box;
 }
 
+.title {
+  font-family: "Poppins", sans-serif;
+  font-size: 1.1em;
+  padding-left: 5px;
+}
+
 .form-field-textarea {
-  resize: vertical;
+  resize: none;
 }
 
-.form-submit {
-  width: 100%;
-  background-color: #0c242e;
-  color: white;
-  border: none;
-  padding: 10px;
-  border-radius: 4px;
+.selectedcategory {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.list-cat {
+  padding: 10px 25px;
+}
+
+/* --------------------------------------------  */
+.box {
+  display: none;
+}
+
+.category-list {
+  position: relative;
+  padding-left: 30px; 
   cursor: pointer;
-  font-size: 16px;
 }
 
-.category-select {
-  width: 300px;
+.category-list:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 10px;
+  height: 10px;
+  border: 1px solid #0074d9; 
+  background-color: #fff;
 }
 
-.selectedcategorystyle {
-  height: 100px;
-  width: 561px;
-  color: aliceblue;
-  background-color: #385170;
-  font-weight: 14px;
-  border: none;
+.box:checked + .category-list:before {
+  background-color: #0074d9;
+}
+/* ------------------------------------------------ */
+
+.category-list {
+  font-size: 1.1em;
+}
+
+.category-list:hover {
+  color: #0074d9;
 }
 
 .input-group .btn {
   display: block;
-  width: 100%;
-  padding: 15px 20px;
+  width: 50%;
+  margin: 0 auto;
+  padding: 15px 0;
   text-align: center;
   border: none;
   background: #0074d9;
   outline: none;
   border-radius: 30px;
-  font-size: 1.2rem;
+  font-size: 1.3rem;
+  font-family: "Poppins", sans-serif;
   color: #fff;
   cursor: pointer;
   transition: 0.3s;
 }
 
 .input-group .btn:hover {
-  transform: translateY(-3px);
-  background: #0065bd;
+  background: rgba(0, 116, 217, 0.2);
+  color: #0074d9;
+  border: 1px solid #0074d9;
 }
 
+@media (max-width: 771px) {
+  .form-container {
+    margin-top: 300px;
+  }
+}
