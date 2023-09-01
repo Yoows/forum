@@ -10,7 +10,6 @@ import (
 )
 
 func main() {
-
 	Tools.InitDb()
 
 	for _, route := range Tools.Routes {

@@ -38,6 +38,7 @@ var Routes = []Models.Route{
 	{Path: "/category", Handler: FilterCategoryHandler, Method: "POST"},
 	{Path: "/myposts", Handler: FilterPostsByYourPostsHandler, Method: "POST"},
 	{Path: "/likedposts", Handler: FilterPostsByLikedPostsHandler, Method: "POST"},
+	{Path: "/postedby", Handler: FilterPostsByHimPostsHandler, Method: "POST"},
 }
 
 func InitDb() {
@@ -55,7 +56,6 @@ func InitDb() {
 	} else {
 		return
 	}
-
 }
 
 func MiddlewareError(path string, handler http.HandlerFunc) http.HandlerFunc {
@@ -510,6 +510,49 @@ func FilterPostsByYourPostsHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	idUsername := GetIDUserFromSession(userSession)
+
+	var posts []Models.PostAndStuff
+	posts, pages, err := GetPostsByUserID(idUsername)
+	if err != nil {
+		StatusInternalServerError(w)
+		return
+	}
+
+	var sessionModel Models.Session
+	if auth {
+		sessionModel = userSession
+	} else {
+		sessionModel = Models.Session{}
+	}
+
+	HtmlResponse := Models.HtmlResponse{
+		Session:    sessionModel,
+		Data:       posts,
+		TotalPages: pages,
+		Categories: GetCategories(),
+		IdUser:     idUsername,
+		TopUser:    GetUsersWithMostLikes(),
+	}
+	RenderTemplate(w, "index", HtmlResponse)
+}
+
+func FilterPostsByHimPostsHandler(w http.ResponseWriter, r *http.Request) {
+	userSession, auth := IsAuthenticated(r)
+
+	if !auth {
+		StatusUnauthorized(w)
+		return
+	}
+
+	postedby := r.URL.Query().Get("user")
+	idUsername := 0
+
+	users := GetUsers()
+	for _, user := range users {
+		if user.Username == postedby {
+			idUsername = user.ID
+		}
+	}
 
 	var posts []Models.PostAndStuff
 	posts, pages, err := GetPostsByUserID(idUsername)
