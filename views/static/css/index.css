@@ -5,7 +5,10 @@
 }
 
 body {
-  background-color: #efefef;
+  background-image: radial-gradient(#0074d9 1.1px, transparent 1.1px), radial-gradient(#0074d9 1.1px, #f6f6f7 1.1px);
+  background-size: 44px 44px;
+  background-position: 0 0, 22px 22px;
+  background-attachment: fixed;
 } 
 
 .container {
@@ -171,10 +174,17 @@ body {
 }
 
 /* -------------- */
-.more-details {
+
+.numberof-comments {
+  color: black;
   font-size: 1.2em;
+  margin-right: 50px;
+}
+
+.more-details {
+  font-size: 1.4em;
   text-decoration: none;
-  color: #0074d9;
+  padding-left: 10px;
 }
 
 .comment-form {

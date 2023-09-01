@@ -2,6 +2,10 @@ body {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+    background-image: radial-gradient(#0074d9 1.1px, transparent 1.1px), radial-gradient(#0074d9 1.1px, #f6f6f7 1.1px);
+    background-size: 44px 44px;
+    background-position: 0 0, 22px 22px;
+    background-attachment: fixed;
 }
 
 .container {
@@ -13,7 +17,7 @@ body {
     align-items: center;
 }
 
-.left { 
+.left {
     min-height: 60vh;
     display: flex;
     flex-wrap: wrap;
@@ -42,7 +46,7 @@ body {
     width: 70%;
     font-family: Georgia, 'Times New Roman', Times, serif;
     font-size: 20px;
-    text-align: center; 
+    text-align: center;
     font-weight: 600;
 }
 
@@ -69,7 +73,9 @@ body {
         margin: 20px auto;
     }
 
-    .slogan, .text, .join {
+    .slogan,
+    .text,
+    .join {
         width: 100%;
     }
 

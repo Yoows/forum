@@ -5,7 +5,10 @@
 }
 
 body {
-    background-color: #efefef;
+    background-image: radial-gradient(#0074d9 1.1px, transparent 1.1px), radial-gradient(#0074d9 1.1px, #f6f6f7 1.1px);
+    background-size: 44px 44px;
+    background-position: 0 0, 22px 22px;
+    background-attachment: fixed;
 }
 
 .container {
@@ -32,16 +35,17 @@ body {
     font-size: 1.7em;
     text-align: center;
     margin: 30px 0 20px;
-  }
-  
-  .left-column p {
+}
+
+.left-column p {
     font-family: "Poppins", sans-serif;
     font-size: 20px;
     line-height: 25px;
     width: 90%;
     margin: 0 auto 20px;
     text-align: justify;
-  }
+}
+
 .create1 {
     height: 55px;
     color: #0074d9;

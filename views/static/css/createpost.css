@@ -6,7 +6,10 @@ body {
   justify-content: center;
   align-items: center;
   height: 100vh;
-  background-color: #f5f5f5;
+  background-image: radial-gradient(#0074d9 1.1px, transparent 1.1px), radial-gradient(#0074d9 1.1px, #f6f6f7 1.1px);
+  background-size: 44px 44px;
+  background-position: 0 0, 22px 22px;
+  background-attachment: fixed;
 }
 
 nav {
