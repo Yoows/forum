@@ -10,6 +10,9 @@ import (
 )
 
 func main() {
+
+	Tools.InitDb()
+
 	for _, route := range Tools.Routes {
 		http.HandleFunc(route.Path, Tools.MiddlewareError(route.Path, route.Handler))
 	}

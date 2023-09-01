@@ -11,7 +11,7 @@ import (
 )
 
 func OpenDB() *sql.DB {
-	db, err := sql.Open("sqlite3", "./database/forum.db")
+	db, err := sql.Open("sqlite3", "./database/test.db")
 	if err != nil {
 		log.Fatal(err)
 	}

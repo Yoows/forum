@@ -5,6 +5,7 @@ import (
 	"html/template"
 	"log"
 	"net/http"
+	"os"
 	"strconv"
 	"time"
 
@@ -37,6 +38,24 @@ var Routes = []Models.Route{
 	{Path: "/category", Handler: FilterCategoryHandler, Method: "POST"},
 	{Path: "/myposts", Handler: FilterPostsByYourPostsHandler, Method: "POST"},
 	{Path: "/likedposts", Handler: FilterPostsByLikedPostsHandler, Method: "POST"},
+}
+
+func InitDb() {
+	db := OpenDB()
+	defer db.Close()
+	users := GetUsers()
+	if len(users) == 0 {
+		query, err := os.ReadFile("./database/backupsforum.db.sql")
+		if err != nil {
+			panic(err)
+		}
+		if _, err := db.Exec(string(query)); err != nil {
+			panic(err)
+		}
+	} else {
+		return
+	}
+
 }
 
 func MiddlewareError(path string, handler http.HandlerFunc) http.HandlerFunc {
