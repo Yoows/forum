@@ -54,3 +54,36 @@ nav {
   cursor: pointer;
   font-size: 16px;
 }
+
+.input-group .btn {
+  display: block;
+  width: 100%;
+  padding: 15px 20px;
+  text-align: center;
+  border: none;
+  background: #0074d9;
+  outline: none;
+  border-radius: 30px;
+  font-size: 1.2rem;
+  color: #fff;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.input-group .btn:hover {
+  transform: translateY(-3px);
+  background: #0065bd;
+}
+
+.category-select {
+  width: 300px;
+}
+
+.selectedcategorystyle {
+  height: 100px;
+  width: 561px;
+  color: aliceblue;
+  background-color: #385170;
+  font-weight: 14px;
+  border: none;
+}

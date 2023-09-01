@@ -7,7 +7,6 @@
     <title>Create Post</title>
   </head>
   <body>
-    
     <div class="nav">
       {{if .Session.Token}} {{template "navbar_connected.html" .}} {{else}} {{template "navbar_disconnected.html" .}}
       {{end}}
@@ -25,7 +24,7 @@
           <br />
           <label for="category-select">Choose a category:</label>
           <hr />
-          <select name="category-select" id="category-select" multiple>
+          <select name="category-select" id="category-select" class="selectedcategorystyle" multiple>
             {{range $category := .Data}}
             <option value="{{$category.ID}}">{{$category.Content}}</option>
             {{end}}
@@ -33,7 +32,10 @@
           <br />
         </div>
 
-        <button type="submit" class="form-submit" id="submit-button">Submit</button>
+        <br />
+        <div class="input-group">
+          <button name="submit" class="btn">Create</button>
+        </div>
       </form>
     </div>
   </body>
