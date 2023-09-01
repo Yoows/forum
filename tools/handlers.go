@@ -30,13 +30,13 @@ var Routes = []Models.Route{
 	{Path: "/postdetails", Handler: PostDetailHandler},
 	{Path: "/createpost", Handler: CreatePostHandler, Method: "POST"},
 	{Path: "/createcomment", Handler: CreateCommentHandler, Method: "POST"},
-	{Path: "/category", Handler: FilterCategoryHandler, Method: "POST"},
 	{Path: "/like", Handler: LikePostHandler, Method: "POST"},
 	{Path: "/dislike", Handler: DislikePostHandler, Method: "POST"},
-	{Path: "/myposts", Handler: FilterPostsByYourPostsHandler, Method: "POST"},
-	{Path: "/likedposts", Handler: FilterPostsByLikedPostsHandler, Method: "POST"},
 	{Path: "/likecomment", Handler: LikeCommentHandler, Method: "POST"},
 	{Path: "/dislikecomment", Handler: DislikeCommentHandler, Method: "POST"},
+	{Path: "/category", Handler: FilterCategoryHandler, Method: "POST"},
+	{Path: "/myposts", Handler: FilterPostsByYourPostsHandler, Method: "POST"},
+	{Path: "/likedposts", Handler: FilterPostsByLikedPostsHandler, Method: "POST"},
 }
 
 func MiddlewareError(path string, handler http.HandlerFunc) http.HandlerFunc {
@@ -413,6 +413,8 @@ func FilterCategoryHandler(w http.ResponseWriter, r *http.Request) {
 		Data:       posts,
 		TotalPages: pages,
 		Categories: GetCategories(),
+		TopUser:    GetUsersWithMostLikes(),
+		IdUser:     GetIDUserFromSession(userSession),
 	}
 	RenderTemplate(w, "index", HtmlResponse)
 }
@@ -504,6 +506,7 @@ func FilterPostsByYourPostsHandler(w http.ResponseWriter, r *http.Request) {
 		TotalPages: pages,
 		Categories: GetCategories(),
 		IdUser:     idUsername,
+		TopUser:    GetUsersWithMostLikes(),
 	}
 	RenderTemplate(w, "index", HtmlResponse)
 }
@@ -531,13 +534,14 @@ func FilterPostsByLikedPostsHandler(w http.ResponseWriter, r *http.Request) {
 	} else {
 		sessionModel = Models.Session{}
 	}
-
+	topUsers := GetUsersWithMostLikes()
 	HtmlResponse := Models.HtmlResponse{
 		Session:    sessionModel,
 		Data:       posts,
 		TotalPages: pages,
 		Categories: GetCategories(),
 		IdUser:     idUsername,
+		TopUser:    topUsers,
 	}
 	RenderTemplate(w, "index", HtmlResponse)
 }
