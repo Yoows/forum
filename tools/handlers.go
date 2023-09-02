@@ -255,21 +255,21 @@ func SignupHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodPost {
 		username := r.FormValue("username")
 
-		if isBlank(username) {
-			fmt.Fprintf(w, "<script>alert('Woops! Invalid username.')</script>")
-			return
-		}
-		if isBlank(email) {
-			fmt.Fprintf(w, "<script>alert('Woops! Invalid username.')</script>")
-			return
-		}
-
 		email := r.FormValue("email")
 		password := r.FormValue("password")
 		confPassword := r.FormValue("cpassword")
 
 		if password != confPassword {
 			fmt.Fprintf(w, "<script>alert('Woops! Password is different.')</script>")
+			return
+		}
+
+		if isBlank(username) {
+			fmt.Fprintf(w, "<script>alert('Woops! Invalid username.')</script>")
+			return
+		}
+		if isBlank(email) {
+			fmt.Fprintf(w, "<script>alert('Woops! Invalid username.')</script>")
 			return
 		}
 
