@@ -174,18 +174,14 @@ body {
   margin-left: 15px;
 }
 
-/* -------------- */
+.more-details {
+  font-size: 1.1em;
+}
 
 .numberof-comments {
   color: black;
-  font-size: 1.2em;
+  font-size: 1.3em;
   margin-right: 50px;
-}
-
-.more-details {
-  font-size: 1.4em;
-  text-decoration: none;
-  padding-left: 10px;
 }
 
 .comment-form {

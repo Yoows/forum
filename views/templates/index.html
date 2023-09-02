@@ -5,7 +5,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
-    <link rel="stylesheet" href="/css/index.css?v=23.0" />
+    <link rel="stylesheet" href="/css/index.css" />
     <link href="https://fonts.googleapis.com/css?family=Roboto:400,300" rel="stylesheet" type="text/css" />
     <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons" />
@@ -54,9 +54,7 @@
               <a href="/like?postid={{.ID}}"> <i class="material-icons">thumb_up</i></a> {{.Likes}}
               <a href="/dislike?postid={{.ID}}"> <i class="dislike material-icons">thumb_down</i></a> {{.Dislikes}}
             </p>
-            <a href="/postdetails?postid={{.ID}}" class="numberof-comments"
-              >{{len .Comments }}<i class="more-details fa-solid fa-message" style="color: #0074d9"></i
-            ></a>
+            <a href="/postdetails?postid={{.ID}}" class="numberof-comments"><i class="more-details fa-solid fa-message" style="color: #0074d9"></i> {{len .Comments }}</a>
           </div>
         </div>
         {{end}} {{end}}

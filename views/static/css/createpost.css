@@ -63,7 +63,6 @@ nav {
   padding: 10px 25px;
 }
 
-/* --------------------------------------------  */
 .box {
   display: none;
 }
@@ -89,7 +88,6 @@ nav {
 .box:checked + .category-list:before {
   background-color: #0074d9;
 }
-/* ------------------------------------------------ */
 
 .category-list {
   font-size: 1.1em;
