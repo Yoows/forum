@@ -82,10 +82,10 @@ func MiddlewareError(path string, handler http.HandlerFunc) http.HandlerFunc {
 	}
 }
 
-func StatusBadRequest(w http.ResponseWriter) {
+func StatusBadRequest(w http.ResponseWriter, text string) {
 	ErrorPageResponse := Models.ErrorPageResponse{
 		Code: 400,
-		Text: "Oops 🫢! some posts have been retained by the letter carrier!",
+		Text: text,
 	}
 	w.WriteHeader(http.StatusBadRequest)
 	RenderTemplate(w, "error", ErrorPageResponse)
@@ -135,7 +135,7 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 
 	pageNum, err := strconv.Atoi(pageParam)
 	if err != nil {
-		StatusBadRequest(w)
+		StatusBadRequest(w, "Error with the pages")
 		return
 	}
 
@@ -152,7 +152,7 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err != nil {
-		StatusBadRequest(w)
+		StatusBadRequest(w, "Oops 🫢! some posts have been retained by the letter carrier!")
 		return
 	}
 	var sessionModel Models.Session
@@ -222,7 +222,7 @@ func LogoutHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		StatusBadRequest(w)
+		StatusBadRequest(w, "Oops 🫢! some posts have been retained by the letter carrier!")
 		return
 	}
 
@@ -266,7 +266,7 @@ func SignupHandler(w http.ResponseWriter, r *http.Request) {
 		hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 		if err != nil {
 			HandleError(err, "hasign password using bcrypt")
-			StatusBadRequest(w)
+			StatusBadRequest(w, "Oops 🫢! some posts have been retained by the letter carrier!")
 			return
 		}
 
@@ -344,7 +344,7 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 				for _, ID_Category := range categories_form {
 					ID, err := strconv.Atoi(ID_Category)
 					if err != nil {
-						StatusBadRequest(w)
+						StatusBadRequest(w, "Oops 🫢! some posts have been retained by the letter carrier!")
 						return
 					}
 					CreatePostCategory(uuid_categories, ID)
@@ -382,7 +382,7 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 		post_ID := r.URL.Query().Get("postid")
 		postID, err := strconv.Atoi(post_ID)
 		if err != nil {
-			StatusBadRequest(w)
+			StatusBadRequest(w, "Oops 🫢! some posts have been retained by the letter carrier!")
 			return
 		}
 
@@ -418,7 +418,7 @@ func FilterCategoryHandler(w http.ResponseWriter, r *http.Request) {
 	categoryIDStr := r.URL.Query().Get("categoryID")
 	categoryID, err := strconv.Atoi(categoryIDStr)
 	if err != nil {
-		StatusBadRequest(w)
+		StatusBadRequest(w, "Oops 🫢! some posts have been retained by the letter carrier!")
 		return
 	}
 
@@ -456,7 +456,7 @@ func LikePostHandler(w http.ResponseWriter, r *http.Request) {
 	post_id := r.URL.Query().Get("postid")
 	postID, err := strconv.Atoi(post_id)
 	if err != nil {
-		StatusBadRequest(w)
+		StatusBadRequest(w, "Oops 🫢! some posts have been retained by the letter carrier!")
 		return
 	}
 	userID := GetIDUserFromSession(userSession)
@@ -485,7 +485,7 @@ func DislikePostHandler(w http.ResponseWriter, r *http.Request) {
 	post_id := r.URL.Query().Get("postid")
 	postID, err := strconv.Atoi(post_id)
 	if err != nil {
-		StatusBadRequest(w)
+		StatusBadRequest(w, "Oops 🫢! some posts have been retained by the letter carrier!")
 		return
 	}
 	userID := GetIDUserFromSession(userSession)
@@ -629,7 +629,7 @@ func PostDetailHandler(w http.ResponseWriter, r *http.Request) {
 
 	posts, pages, err := GetPostsByID(1, postID)
 	if err != nil {
-		http.Error(w, "Error fetching posts", http.StatusInternalServerError)
+		StatusBadRequest(w, "Oops 🫢! Invalid postId.")
 		return
 	}
 
@@ -684,7 +684,7 @@ func DislikeCommentHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "/", http.StatusBadRequest)
 	}
 	userID := GetIDUserFromSession(userSession)
-	if UserHasAlreadyDisliked(commentID, userID) {
+	if UserHasAlreadyDislikedComment(commentID, userID) {
 		RemoveDislikeFromComment(commentID, userID)
 	} else {
 		DislikeComment(commentID, userID)
