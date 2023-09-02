@@ -26,6 +26,12 @@
   color: white;
   border-radius: 5px;
 }
+.pagination a.inactive {
+  background-color: rgb(36, 88, 167);
+  color: white;
+  border-radius: 5px;
+}
+
 
 .pagination a:hover:not(.active) {
   background-color: #ddd;
