@@ -3,6 +3,14 @@
     margin: 0;
     box-sizing: border-box;
 }
+a {
+    text-decoration: none;
+    color: #0074d9;
+}
+
+a:visited{
+    color: #0074d9;
+}
 
 body {
     background-image: radial-gradient(#0074d9 1.1px, transparent 1.1px), radial-gradient(#0074d9 1.1px, #f6f6f7 1.1px);
