@@ -255,8 +255,12 @@ func SignupHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodPost {
 		username := r.FormValue("username")
 
-		if OnlySpace(username) {
-			fmt.Fprintf(w, "<script>alert('Woops! Username is empty !.')</script>")
+		if isBlank(username) {
+			fmt.Fprintf(w, "<script>alert('Woops! Invalid username.')</script>")
+			return
+		}
+		if isBlank(email) {
+			fmt.Fprintf(w, "<script>alert('Woops! Invalid username.')</script>")
 			return
 		}
 

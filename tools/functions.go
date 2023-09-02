@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"log"
 	"net/http"
+	"strings"
 	"time"
 	"unicode"
 
@@ -49,4 +50,8 @@ func OnlySpace(s string) bool {
 		}
 	}
 	return true
+}
+
+func isBlank(s string) bool {
+	return strings.TrimSpace(s) == ""
 }
