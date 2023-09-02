@@ -258,6 +258,12 @@ func SignupHandler(w http.ResponseWriter, r *http.Request) {
 
 	if r.Method == http.MethodPost {
 		username := r.FormValue("username")
+
+		if OnlySpace(username) {
+			fmt.Fprintf(w, "<script>alert('Woops! Username is empty !.')</script>")
+			return
+		}
+
 		email := r.FormValue("email")
 		password := r.FormValue("password")
 		confPassword := r.FormValue("cpassword")
@@ -269,6 +275,7 @@ func SignupHandler(w http.ResponseWriter, r *http.Request) {
 
 		_, ok := IfUserExist(username, email)
 		if ok {
+			http.Redirect(w, r, "/signup", http.StatusSeeOther)
 			fmt.Fprintf(w, "<script>alert('Woops! Email Or username already exists.')</script>")
 			return
 		}
@@ -552,11 +559,6 @@ func FilterPostsByYourPostsHandler(w http.ResponseWriter, r *http.Request) {
 
 func FilterPostsByHimPostsHandler(w http.ResponseWriter, r *http.Request) {
 	userSession, auth := IsAuthenticated(r)
-
-	if !auth {
-		StatusUnauthorized(w)
-		return
-	}
 
 	postedby := r.URL.Query().Get("user")
 	idUsername := 0
