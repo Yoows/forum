@@ -252,10 +252,6 @@ func SignupHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if r.URL.Path != "/signup" {
-		return
-	}
-
 	if r.Method == http.MethodPost {
 		username := r.FormValue("username")
 
