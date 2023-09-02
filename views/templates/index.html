@@ -55,7 +55,7 @@
               <a href="/dislike?postid={{.ID}}"> <i class="dislike material-icons">thumb_down</i></a> {{.Dislikes}}
             </p>
             <a href="/postdetails?postid={{.ID}}" class="numberof-comments"
-              >11<i class="more-details fa-solid fa-message" style="color: #0074d9"></i
+              >{{len .Comments }}<i class="more-details fa-solid fa-message" style="color: #0074d9"></i
             ></a>
           </div>
         </div>

@@ -38,7 +38,7 @@ type PostAndStuff struct {
 	User_Email      string
 	Uuid_Categories string
 	Time            time.Time
-	Categories      []string
+	Categories      string
 	Comments        []PostComments
 	Likes           int
 	Dislikes        int
