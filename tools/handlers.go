@@ -176,6 +176,11 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func SigninHandler(w http.ResponseWriter, r *http.Request) {
+	_, auth := IsAuthenticated(r)
+	if auth {
+		http.Redirect(w, r, "/", http.StatusSeeOther)
+		return
+	}
 	if r.Method == http.MethodPost {
 		email := r.FormValue("email")
 		password := r.FormValue("password")
@@ -241,7 +246,12 @@ func LogoutHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func SignupHandler(w http.ResponseWriter, r *http.Request) {
-	RenderTemplate(w, "signup", nil)
+	_, auth := IsAuthenticated(r)
+	if auth {
+		http.Redirect(w, r, "/", http.StatusSeeOther)
+		return
+	}
+
 	if r.URL.Path != "/signup" {
 		return
 	}
@@ -273,6 +283,7 @@ func SignupHandler(w http.ResponseWriter, r *http.Request) {
 		CreateUser(email, string(hashedPassword), username)
 		fmt.Fprintf(w, "<script>alert('Good! Registration succesffully made.')</script>")
 	}
+	RenderTemplate(w, "signup", nil)
 }
 
 func AboutHandler(w http.ResponseWriter, r *http.Request) {
