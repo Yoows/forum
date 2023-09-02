@@ -169,6 +169,7 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 		TotalPages: totalPages,
 		IdUser:     idUsername,
 		TopUser:    topUsers,
+		PageNum:    pageNum,
 	}
 
 	RenderTemplate(w, "index", htmlResponse)
@@ -440,6 +441,7 @@ func FilterCategoryHandler(w http.ResponseWriter, r *http.Request) {
 		Categories: GetCategories(),
 		TopUser:    GetUsersWithMostLikes(),
 		IdUser:     GetIDUserFromSession(userSession),
+		PageNum:    1,
 	}
 	RenderTemplate(w, "index", HtmlResponse)
 }
@@ -532,6 +534,7 @@ func FilterPostsByYourPostsHandler(w http.ResponseWriter, r *http.Request) {
 		Categories: GetCategories(),
 		IdUser:     idUsername,
 		TopUser:    GetUsersWithMostLikes(),
+		PageNum:    1,
 	}
 	RenderTemplate(w, "index", HtmlResponse)
 }
@@ -610,6 +613,7 @@ func FilterPostsByLikedPostsHandler(w http.ResponseWriter, r *http.Request) {
 		Categories: GetCategories(),
 		IdUser:     idUsername,
 		TopUser:    topUsers,
+		PageNum:    1,
 	}
 	RenderTemplate(w, "index", HtmlResponse)
 }
@@ -636,6 +640,7 @@ func PostDetailHandler(w http.ResponseWriter, r *http.Request) {
 		TotalPages: pages,
 		Categories: GetCategories(),
 		TopUser:    topUsers,
+		PageNum:    1,
 	}
 	RenderTemplate(w, "post-details", HtmlResponse)
 }

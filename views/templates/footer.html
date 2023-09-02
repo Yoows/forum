@@ -6,15 +6,14 @@
   </head>
 
   <body>
-
     <div class="pagination-container">
-      <div class="pagination"> 
-        {{range $index := .TotalPages}}
+      <div class="pagination">
+        {{range $index := .TotalPages}} {{if eq $index $.PageNum}}
         <a href="/?page={{$index}}" class="active">{{$index}}</a>
-        {{end}}
+        {{else}}
+        <a href="/?page={{$index}}" class="inactive">{{$index}}</a>
+        {{end}} {{end}}
       </div>
     </div>
-    
   </body>
-
 </html>

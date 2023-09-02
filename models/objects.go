@@ -82,6 +82,7 @@ type HtmlResponse struct {
 	TotalPages []int
 	IdUser     int
 	TopUser    []LikeUser
+	PageNum    int
 }
 
 type ErrorPageResponse struct {
