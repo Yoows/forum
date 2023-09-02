@@ -322,7 +322,7 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		users := GetUsers()
 		content := r.FormValue("content")
 		title := r.FormValue("title")
-		categories_form := r.Form["category-select"]
+		categories_form := r.Form["category"]
 
 		if OnlySpace(title) || OnlySpace(content) || len(categories_form) == 0 {
 			w.WriteHeader(http.StatusBadRequest)
