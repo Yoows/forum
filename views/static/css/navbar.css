@@ -147,24 +147,45 @@ a {
   margin: 0 10px;
   color: #ccc;
 }
+@media (min-width: 768px) {
+  a.icon {
+    display: none;
+  }
+}
 
 @media (max-width: 768px) {
   nav {
-    flex-direction: column;
-    align-items: flex-start;
+    background: #f9f9f9;
+    padding: 10px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-direction:row;
   }
-
-  .menuItems {
-    flex-direction: column;
-    align-items: flex-start;
-    margin-top: 20px;
+  ul.menuItems {
+    display: none; 
+    position: absolute;
+    top:42px;
+    right: 30px; 
+    background-color: white;
+    padding: 10px;
+    font-size: 09;
   }
-
   .menuItems li {
-    margin: 10px 0;
+    line-height: 1.5em;
+    color: black; 
   }
-
-  .user-actions {
-    margin-top: 20px;
+  .dropdown-content {
+    position: absolute;
+    top:42px;
+    right: 30px; 
+    background-color: white;
+    padding: 10px;
+    font-size: 0.8em;
   }
 }

@@ -15,6 +15,7 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
+    font-size: 1em;
 }
 
 .left {
@@ -23,6 +24,7 @@ body {
     flex-wrap: wrap;
     justify-content: center;
     align-items: center;
+    
 }
 
 .title {
@@ -30,13 +32,13 @@ body {
     text-align: center;
     color: #0074d9;
     font-family: Impact, cursive;
-    font-size: 50px;
-    letter-spacing: 0.3cm;
+    font-size: 1.6em;
+    letter-spacing: 0.3em;
 }
 
 .slogan {
-    font-family: 'Arial Narrow Bold', sans-serif;
-    font-size: 25px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.4em;
     letter-spacing: 2px;
     width: 50%;
     text-align: center;
@@ -44,17 +46,17 @@ body {
 
 .text {
     width: 70%;
-    font-family: Georgia, 'Times New Roman', Times, serif;
-    font-size: 20px;
-    text-align: center;
+    font-family: Georgia, 'Poppins', Times, serif;
+    font-size: 1.2em;
+    text-align: justify;
     font-weight: 600;
 }
 
 .join {
     width: 70%;
-    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-family: Georgia, 'Poppins', Times, serif;
     font-size: 20px;
-    text-align: center;
+    text-align: justify;
 }
 
 .right {
@@ -66,33 +68,26 @@ body {
     .container {
         display: block;
         padding: 0;
+        margin-top: 80px;
     }
 
     .left {
         width: 90%;
-        margin: 20px auto;
+        margin: 15px auto;
     }
 
     .slogan,
     .text,
     .join {
-        width: 100%;
+        width: 90%;
     }
 
     .right {
-        width: 100%;
-        margin: 20px;
+        width: 90%;
+    }
+    img {
+        width: auto;
+        height: 40%;
     }
 }
 
-@media screen and (max-width: 578px) {
-    .left {
-        margin-left: 80px;
-    }
-}
-
-@media screen and (max-width: 460px) {
-    .left {
-        margin-left: 130px;
-    }
-}

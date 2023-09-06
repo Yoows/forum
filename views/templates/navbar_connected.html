@@ -13,7 +13,7 @@
           <span class="logo-text">FORUM</span>
         </div>
       </a>
-      <ul class="menuItems">
+      <ul class="menuItems" id="myLinks">
         <li><a href="/" data-item="Home">Home</a></li>
         <li class="dropdown">
           <a href="javascript:void(0)" data-item="Filters">Filters</a>
@@ -30,7 +30,6 @@
             </div>
           </div>
         </li>
-        <!-- <li><a href="/" data-item="User Profile">User Profile</a></li> -->
         <li><a href="/about" data-item="About">About</a></li>
       </ul>
       <div class="user-actions">
@@ -39,6 +38,21 @@
         <span class="divider">/</span>
         <a href="/logout"><i class="fas fa-sign-out-alt"></i>Log Out</a>
       </div>
+      <a href="javascript:void(0);" class="icon" onclick="myFunction()">
+        <i class="fa fa-bars"></i>
+      </a>
     </nav>
+    <script>
+      function myFunction() {
+        var x = document.getElementById("myLinks");
+        if (x.style.display === "block") {
+          x.style.display = "none";
+        } else {
+          x.style.display = "block";
+        }
+      }
+    </script>
+    </script>
   </body>
+  
 </html>

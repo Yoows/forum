@@ -13,7 +13,7 @@
           <span class="logo-text">FORUM</span>
         </div>
       </a>
-      <ul class="menuItems">
+      <ul class="menuItems" id="myLinks">
         <li><a href="/" data-item="Home">Home</a></li>
         <li class="dropdown">
           <a href="javascript:void(0)" data-item="Categories">Categories</a>
@@ -30,6 +30,19 @@
         <span class="divider">/</span>
         <a href="/signup"><i class="fas fa-user-plus"></i> Sign Up</a>
       </div>
+      <a href="javascript:void(0);" class="icon" onclick="myFunction()">
+        <i class="fa fa-bars"></i>
+      </a>
     </nav>
+    <script>
+      function myFunction() {
+        var x = document.getElementById("myLinks");
+        if (x.style.display === "block") {
+          x.style.display = "none";
+        } else {
+          x.style.display = "block";
+        }
+      }
+    </script>
   </body>
 </html>
