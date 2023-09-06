@@ -125,3 +125,13 @@ nav {
     margin-top: 300px;
   }
 }
+@media (max-width: 660px) {
+  .selectedcategory {
+    flex-direction: column;
+    justify-content: center;
+  }
+  .list-cat{
+    padding-left: 10px;
+  }
+}
+

@@ -307,8 +307,9 @@ func AboutHandler(w http.ResponseWriter, r *http.Request) {
 
 	// If there's no valid session or no cookie, display nav bar disconected
 	HtmlResponse := Models.HtmlResponse{
-		Session: Models.Session{},
-		Data:    nil,
+		Session:    Models.Session{},
+		Data:       nil,
+		Categories: GetCategories(),
 	}
 	RenderTemplate(w, "about", HtmlResponse)
 }
