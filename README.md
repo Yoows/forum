@@ -52,4 +52,4 @@ Start the server
 - 🚀 [@Djibril SOW](https://learn.zone01dakar.sn/git/djibsow)
 - ⚔️ [@Moustapha NDIAYE](https://learn.zone01dakar.sn/git/moustapndiaye)
 - 🧠 [@Ivan YOSSANGUEM](https://learn.zone01dakar.sn/git/iyossang)
-- 🐢 [@Oumar LAM](https://learn.zone01dakar.sn/git/oulam)
+- ⚡️ [@Oumar LAM](https://learn.zone01dakar.sn/git/oulam)
