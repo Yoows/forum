@@ -630,7 +630,8 @@ func PostDetailHandler(w http.ResponseWriter, r *http.Request) {
 	post_id := r.URL.Query().Get("postid")
 	postID, err := strconv.Atoi(post_id)
 	if err != nil {
-		http.Error(w, "/", http.StatusBadRequest)
+		StatusBadRequest(w, "Oops 🫢! Invalid postId.")
+		return
 	}
 
 	posts, pages, err := GetPostsByID(1, postID)
