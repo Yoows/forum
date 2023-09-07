@@ -30,6 +30,22 @@ func GetUsers() []Models.User {
 	return users
 }
 
+func GetUserByUsername(username string) int {
+	var user_id int
+
+	db := OpenDB()
+	row := db.QueryRow("SELECT id_user FROM users WHERE username = ?", username)
+
+	err := row.Scan(&user_id)
+	if err != nil {
+		HandleError(err, "Fetching users database.")
+		return user_id
+	}
+
+	db.Close()
+	return user_id
+}
+
 func IfUserExist(username, email string) (Models.User, bool) {
 	db := OpenDB()
 

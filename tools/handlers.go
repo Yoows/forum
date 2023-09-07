@@ -269,14 +269,15 @@ func SignupHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if isBlank(email) {
-			fmt.Fprintf(w, "<script>alert('Woops! Invalid username.')</script>")
+			fmt.Fprintf(w, "<script>alert('Woops! Invalid email.')</script>")
 			return
 		}
 
 		_, ok := IfUserExist(username, email)
 		if ok {
-			http.Redirect(w, r, "/signup", http.StatusSeeOther)
+			w.WriteHeader(http.StatusUnauthorized)
 			fmt.Fprintf(w, "<script>alert('Woops! Email Or username already exists.')</script>")
+			RenderTemplate(w, "signup", nil)
 			return
 		}
 
@@ -298,8 +299,9 @@ func AboutHandler(w http.ResponseWriter, r *http.Request) {
 	userSession, auth := IsAuthenticated(r)
 	if auth {
 		HtmlResponse := Models.HtmlResponse{
-			Session: userSession,
-			Data:    nil,
+			Session:    userSession,
+			Data:       nil,
+			Categories: GetCategories(),
 		}
 		RenderTemplate(w, "about", HtmlResponse)
 		return
@@ -338,7 +340,6 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	categories := GetCategories()
 	if r.Method == http.MethodPost {
-		users := GetUsers()
 		content := r.FormValue("content")
 		title := r.FormValue("title")
 		categories_form := r.Form["category"]
@@ -355,24 +356,19 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		for _, user := range users {
-			if user.Username == userSession.Username {
+		uuid_categories := uuid.Must(uuid.NewV4()).String()
 
-				uuid_categories := uuid.Must(uuid.NewV4()).String()
-
-				for _, ID_Category := range categories_form {
-					ID, err := strconv.Atoi(ID_Category)
-					if err != nil {
-						StatusBadRequest(w, "Oops 🫢! some posts have been retained by the letter carrier!")
-						return
-					}
-					CreatePostCategory(uuid_categories, ID)
-				}
-
-				createdAt := time.Now()
-				CreatePost(title, content, uuid_categories, user.ID, createdAt)
+		for _, ID_Category := range categories_form {
+			ID, err := strconv.Atoi(ID_Category)
+			if err != nil {
+				StatusBadRequest(w, "Oops 🫢! some posts have been retained by the letter carrier!")
+				return
 			}
+			CreatePostCategory(uuid_categories, ID)
 		}
+		user_id := GetIDUserFromSession(userSession)
+		createdAt := time.Now()
+		CreatePost(title, content, uuid_categories, user_id, createdAt)
 
 		http.Redirect(w, r, "/", http.StatusSeeOther)
 		return
@@ -395,7 +391,6 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if r.Method == http.MethodPost {
-		users := GetUsers()
 
 		content := r.FormValue("comment")
 		post_ID := r.URL.Query().Get("postid")
@@ -411,20 +406,17 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 			http.Redirect(w, r, url, http.StatusSeeOther)
 			return
 		}
-
-		for _, user := range users {
-			if user.Username == userSession.Username {
-				CreateComment(postID, user.ID, content)
-			}
-		}
+		user_id := GetIDUserFromSession(userSession)
+		CreateComment(postID, user_id, content)
 
 		http.Redirect(w, r, url, http.StatusSeeOther)
 		return
 	}
 
 	HtmlResponse := Models.HtmlResponse{
-		Session: userSession,
-		Data:    nil,
+		Session:    userSession,
+		Data:       nil,
+		Categories: GetCategories(),
 	}
 
 	RenderTemplate(w, "createcomment", HtmlResponse)
@@ -562,14 +554,8 @@ func FilterPostsByHimPostsHandler(w http.ResponseWriter, r *http.Request) {
 	userSession, auth := IsAuthenticated(r)
 
 	postedby := r.URL.Query().Get("user")
-	idUsername := 0
 
-	users := GetUsers()
-	for _, user := range users {
-		if user.Username == postedby {
-			idUsername = user.ID
-		}
-	}
+	idUsername := GetUserByUsername(postedby)
 
 	var posts []Models.PostAndStuff
 	posts, pages, err := GetPostsByUserID(idUsername)
