@@ -260,16 +260,22 @@ func SignupHandler(w http.ResponseWriter, r *http.Request) {
 		confPassword := r.FormValue("cpassword")
 
 		if password != confPassword {
+			w.WriteHeader(http.StatusBadRequest)
 			fmt.Fprintf(w, "<script>alert('Woops! Password is different.')</script>")
+			RenderTemplate(w, "signup", nil)
 			return
 		}
 
 		if isBlank(username) {
+			w.WriteHeader(http.StatusBadRequest)
 			fmt.Fprintf(w, "<script>alert('Woops! Invalid username.')</script>")
+			RenderTemplate(w, "signup", nil)
 			return
 		}
 		if isBlank(email) {
+			w.WriteHeader(http.StatusBadRequest)
 			fmt.Fprintf(w, "<script>alert('Woops! Invalid email.')</script>")
+			RenderTemplate(w, "signup", nil)
 			return
 		}
 
