@@ -45,10 +45,9 @@
               <p class="postCategory">{{.Categories}}</p>
             </div>
             <div class="title">
-              <h2 class="postTitle">{{.Title}}</h2>
+              <h2  class="postTitle">{{.Title}}</h2>
             </div>
-            <p class="postContent">{{.Content}}</p>
-
+            <pre class="postContent" style="white-space: pre-wrap;">{{.Content}}</pre>
             <div class="like-comment">
               <p class="like-dislike">
                 <a href="/like?postid={{.ID}}"> <i class="material-icons">thumb_up</i></a> {{.Likes}}
