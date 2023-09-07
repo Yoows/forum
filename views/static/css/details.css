@@ -343,3 +343,8 @@ body {
         position: inherit;
     }
 }
+
+.comment-content {
+    word-wrap: break-word;
+  }
+  

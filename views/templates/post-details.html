@@ -63,8 +63,7 @@
           {{if not .Data.Comments}}
           <p style="text-align: center">No comments yet. Be the first to comment !</p>
           {{else}} {{range $comment := .Data.Comments}}
-          <p><b>{{$comment.Username}}: </b>{{$comment.Content}}</p>
-          <p class="like-dislike">
+          <p><b>{{$comment.Username}}: </b><span class="comment-content">{{$comment.Content}}</span></p>          <p class="like-dislike">
             <a href="/likecomment?comment_id={{$comment.ID_Comment}}&postid={{$comment.ID_Post}}"
               ><i class="material-icons">thumb_up</i></a
             >{{$comment.Likes}}
