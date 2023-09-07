@@ -38,7 +38,6 @@ func GetUserByUsername(username string) int {
 
 	err := row.Scan(&user_id)
 	if err != nil {
-		HandleError(err, "Fetching users database.")
 		return user_id
 	}
 
