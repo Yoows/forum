@@ -480,14 +480,13 @@ func LikePostHandler(w http.ResponseWriter, r *http.Request) {
 
 	if UserHasAlreadyLiked(postID, userID) {
 		RemoveLike(postID, userID)
+	} else if UserHasAlreadyDisliked(postID, userID) {
+		RemoveDislike(postID, userID)
+		LikePost(postID, userID)
 	} else {
 		LikePost(postID, userID)
 	}
-	if UserHasAlreadyDisliked(postID, userID) {
-		RemoveDislike(postID, userID)
-		LikePost(postID, userID)
 
-	}
 	url := "/postdetails?postid=" + post_id
 	http.Redirect(w, r, url, http.StatusSeeOther)
 }
@@ -507,15 +506,15 @@ func DislikePostHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	userID := GetIDUserFromSession(userSession)
 
-	if UserHasAlreadyDisliked(postID, userID) {
+	if UserHasAlreadyLiked(postID, userID) {
+		RemoveLike(postID, userID)
+		DislikePost(postID, userID)
+	} else if UserHasAlreadyDisliked(postID, userID) {
 		RemoveDislike(postID, userID)
 	} else {
 		DislikePost(postID, userID)
 	}
-	if UserHasAlreadyLiked(postID, userID) {
-		RemoveLike(postID, userID)
-		DislikePost(postID, userID)
-	}
+
 	url := "/postdetails?postid=" + post_id
 	http.Redirect(w, r, url, http.StatusSeeOther)
 }
@@ -664,13 +663,13 @@ func LikeCommentHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "/", http.StatusBadRequest)
 	}
 	userID := GetIDUserFromSession(userSession)
+
 	if UserHasAlreadyLikedComment(commentID, userID) {
 		RemoveLikeFromComment(commentID, userID)
-	} else {
-		LikeComment(commentID, userID)
-	}
-	if UserHasAlreadyDislikedComment(commentID, userID) {
+	} else if UserHasAlreadyDislikedComment(commentID, userID) {
 		RemoveDislikeFromComment(commentID, userID)
+		LikeComment(commentID, userID)
+	} else {
 		LikeComment(commentID, userID)
 	}
 	url := "/postdetails?postid=" + post_id
@@ -690,13 +689,12 @@ func DislikeCommentHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "/", http.StatusBadRequest)
 	}
 	userID := GetIDUserFromSession(userSession)
-	if UserHasAlreadyDislikedComment(commentID, userID) {
-		RemoveDislikeFromComment(commentID, userID)
-	} else {
-		DislikeComment(commentID, userID)
-	}
 	if UserHasAlreadyLikedComment(commentID, userID) {
 		RemoveLikeFromComment(commentID, userID)
+		DislikeComment(commentID, userID)
+	} else if UserHasAlreadyDislikedComment(commentID, userID) {
+		RemoveDislikeFromComment(commentID, userID)
+	} else {
 		DislikeComment(commentID, userID)
 	}
 	url := "/postdetails?postid=" + post_id
