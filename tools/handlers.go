@@ -347,6 +347,7 @@ func CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	categories := GetCategories()
 	if r.Method == http.MethodPost {
 		content := r.FormValue("content")
+		//content = strings.ReplaceAll(content, "\n", "<br>")
 		title := r.FormValue("title")
 		categories_form := r.Form["category"]
 
