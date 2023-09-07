@@ -25,6 +25,7 @@ body {
   margin: 100px auto;
   box-sizing: border-box;
   display: flex;
+  min-height: 85vh;
 }
 
 .left-column {
@@ -36,14 +37,19 @@ body {
   flex-direction: column;
   position: fixed;
   overflow: auto;
+  padding: 20px;
+}
+.left-column h2 {
+  text-align: center;
+  margin-bottom: 30px 0 20px;
 }
 
 .le.left-column h2 {
   font-family: "Poppins", sans-serif;
   font-weight: bold;
   font-size: 1.7em;
-  text-align: center;
-  margin: 30px 0 20px;
+  text-align: center ;
+  margin: 30px 0 ;
   overflow-wrap: break-word;
 }
 
@@ -156,11 +162,6 @@ left-column p {
   overflow: hidden; /* Cache le contenu dépassant de la div */
   word-wrap: break-word; /* Permet aux mots longs de se diviser automatiquement */
 }
-
-
-
-
-
 
 .postContent {
   font-family: "Poppins", sans-serif;
@@ -327,55 +328,6 @@ left-column p {
   padding-right: 10px;
 }
 
-/* ------------------------------------------------ */
-
-.footer2 {
-  position: relative;
-  width: 100%;
-  background: #0074d9;
-  opacity: 0.8;
-  padding: 0 50px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-direction: column;
-  bottom: 0
-}
-
-.social-icon, .menu {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin: 10px 0 5px;
-  flex-wrap: wrap;
-}
-
-.social-icon__item, .menu__item {
-  list-style: none;
-}
-
-.social-icon__link {
-  font-size: 2rem;
-  color: #fff;
-  margin: 0 10px;
-  display: inline-block;
-  transition: 0.5s;
-}
-
-.social-icon__link:hover {
-  transform: translateY(-5px);
-}
-
-.footer2 p {
-  color: #fff;
-  margin: 5px 0 5px;
-  font-size: 1.05rem;
-  font-weight: 300;
-}
-
-/* ------------------------------------------------------ */
-
 @media (max-width: 900px) {
   .container {
     display: block;
@@ -395,6 +347,7 @@ left-column p {
 
   .left-column {
     margin-top: 0; 
+    padding: 10px 10px ;
     margin-bottom: 50px; 
     position: inherit;
   }

@@ -2,6 +2,7 @@ package Tools
 
 import (
 	"math"
+	"sort"
 	"time"
 
 	Models "forum/models"
@@ -196,7 +197,9 @@ func GetPostsByUUIDs(uuids []string) ([]Models.PostAndStuff, []int, error) {
 	for i := range pages {
 		pages[i] = i + 1
 	}
-
+	sort.Slice(posts, func(i, j int) bool {
+		return posts[i].ID > posts[j].ID
+	})
 	return posts, pages, nil
 }
 
