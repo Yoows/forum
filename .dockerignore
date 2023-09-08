@@ -1,0 +1,6 @@
+tmp/ 
+prunescript.sh 
+script.sh 
+.gitignore
+.git 
+.DS_Store
