@@ -419,14 +419,6 @@ func CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, url, http.StatusSeeOther)
 		return
 	}
-
-	HtmlResponse := Models.HtmlResponse{
-		Session:    userSession,
-		Data:       nil,
-		Categories: GetCategories(),
-	}
-
-	RenderTemplate(w, "createcomment", HtmlResponse)
 }
 
 func FilterCategoryHandler(w http.ResponseWriter, r *http.Request) {

@@ -305,7 +305,7 @@ func GetPostsLikedByUserID(userID int) (postandstuff []Models.PostAndStuff, page
 	defer db.Close()
 
 	var totalPosts int
-	err = db.QueryRow("SELECT COUNT(*) FROM post_likes WHERE id_user = ?", userID).Scan(&totalPosts)
+	err = db.QueryRow("SELECT COUNT(*) FROM post_likes WHERE id_user = ? AND like_type = 1", userID).Scan(&totalPosts)
 	if err != nil {
 		return nil, pages, err
 	}
@@ -319,7 +319,7 @@ func GetPostsLikedByUserID(userID int) (postandstuff []Models.PostAndStuff, page
 		FROM posts p
 		INNER JOIN post_likes pl ON p.id_post = pl.id_post
 		INNER JOIN users u ON p.id_user = u.id_user
-		WHERE pl.id_user = ?
+		WHERE pl.id_user = ? AND pl.like_type = 1 
         ORDER BY p.time DESC
     `, userID)
 	if err != nil {
